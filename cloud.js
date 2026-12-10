@@ -193,21 +193,16 @@
       if (record.state?.kind !== 'inspection-periods' || !Array.isArray(record.state.periods)) {
         throw new Error('INVALID_INSPECTION_SETTINGS');
       }
-      return {version:record.version,periods:record.state.periods,enabled:record.state.enabled};
+      return {version:record.version,periods:record.state.periods};
     },
     async saveInspectionPeriods(initial, changes) {
       for (let attempt=0; attempt<4; attempt++) {
         const saved = await this.readInspectionPeriods();
         const periods = (saved?.periods ?? initial.periods).map((period,i)=>({...period,...changes[i]?.dates}));
-        const enabled = new Set(saved?.enabled ?? initial.enabled);
-        Object.entries(changes).forEach(([index,change])=>{
-          if (change.enabled === true) enabled.add(Number(index));
-          if (change.enabled === false) enabled.delete(Number(index));
-        });
         try {
           await this.save({
             team:'갑조',id:inspectionSettingsId,version:saved?.version ?? 0,
-            body:'기간별 점검 설정',state:{kind:'inspection-periods',periods,enabled:[...enabled]}
+            body:'기간별 점검 설정',state:{kind:'inspection-periods',periods}
           });
           return;
         } catch (error) {

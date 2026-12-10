@@ -96,7 +96,6 @@ with sync_playwright() as p:
     assert first.locator('#shared-tools,#save-log,#catalog-dialog,#cloud-mode').count()==0
     assert first.locator('#last-copied').inner_text()==''
     spring=first.locator('[data-inspection-group="2"]')
-    spring.get_by_role('checkbox').check()
     spring.locator('[data-period=start]').fill('2026-09-01')
     spring.locator('[data-period=end]').fill('2026-09-30')
     first.wait_for_function("inspectionDateSave===null")
@@ -109,8 +108,6 @@ with sync_playwright() as p:
     assert spring_on_second.locator('[data-period=start]').input_value()=='2026-09-01'
     assert spring_on_second.locator('[data-period=end]').input_value()=='2026-09-30'
     spring_on_second.get_by_role('button',name='해빙기 대비 안전점검 날짜 초기화').click()
-    second.wait_for_function("inspectionDateSave===null")
-    spring_on_second.get_by_role('checkbox').uncheck()
     second.wait_for_function("inspectionDateSave===null")
     second.locator('[data-team="병조"]').click()
     second.wait_for_function("!document.querySelector('#workspace').disabled")
@@ -133,9 +130,8 @@ with sync_playwright() as p:
     winter_items=first.locator('#inspection-panel-1')
     assert first.locator('section.card[aria-labelledby="inspection-heading"]').get_by_role('checkbox').count()==6
     assert first.locator('section[aria-labelledby="inspection-picker-heading"]').locator('#inspection-panels').count()==1
-    assert first.locator('#inspection-options input[type=date]:disabled').count()==12
+    assert first.locator('#inspection-options input[type=date]:enabled').count()==12
     facility=first.locator('[data-inspection-group="4"]')
-    facility.get_by_role('checkbox').check()
     facility.locator('[data-period=start]').fill('2026-09-10')
     facility.locator('[data-period=end]').fill('2026-09-15')
     assert facility.locator('.inspection-deadline').inner_text()=='D-Day', first.evaluate('({today:inspectionToday(),period:inspectionPeriods[4],days:inspectionDaysLeft(4),now:new Date().toISOString()})')
@@ -148,30 +144,29 @@ with sync_playwright() as p:
     assert facility.get_by_role('checkbox').is_disabled()
     assert '시설물 일제 안전점검' not in first.locator('#output').input_value()
     facility.get_by_role('button',name='시설물 일제 안전점검 날짜 초기화').click()
-    assert facility.get_by_role('checkbox').is_enabled()
+    assert not facility.get_by_role('checkbox').is_checked()
     assert not facility.locator('.inspection-deadline').is_visible()
 
-    winter.get_by_role('checkbox').check()
+    winter.locator('[data-period=start]').fill('2026-09-16')
+    winter.locator('[data-period=end]').fill('2027-03-15')
+    assert not winter.get_by_role('checkbox').is_checked()
+    assert not winter_items.is_visible()
+    winter.locator('[data-period=start]').fill('2026-09-15')
+    assert winter.get_by_role('checkbox').is_checked()
+    assert winter.get_by_role('checkbox').is_disabled()
     assert first.locator('#inspection-options > :first-child').get_attribute('data-inspection-group')=='1'
-    winter.get_by_role('checkbox').uncheck()
     assert not summer_items.is_visible()
-    summer.locator('.inspection-choice').click()
+    summer.locator('[data-period=start]').fill('2026-03-25')
+    assert not summer.get_by_role('checkbox').is_checked()
+    summer.locator('[data-period=end]').fill('2026-10-15')
     assert summer.get_by_role('checkbox').is_checked()
-    assert first.locator('#inspection-options input[type=date]:enabled').count()==2
-    first.locator('[data-inspection-group="0"]').locator('[data-period=start]').fill('2026-03-25')
-    first.locator('[data-inspection-group="0"]').locator('[data-period=end]').fill('2026-10-15')
     assert summer.locator('.inspection-deadline').inner_text()=='D-30'
     summer_items.locator('.item').first.click()
-    winter.get_by_role('checkbox').check()
     assert first.locator('#inspection-options > :nth-child(2)').get_attribute('data-inspection-group')=='1'
-    assert winter.locator('input[type=date]:enabled').count()==2
     assert winter.locator('[data-period=start]').get_attribute('aria-label')=='겨울철 대비 안전점검 시작일'
     assert winter.locator('[data-period=end]').get_attribute('aria-label')=='겨울철 대비 안전점검 종료일'
     assert winter.locator('.inspection-date-range').inner_text().strip()=='~'
     assert winter.locator('.inspection-reset-dates svg').is_visible()
-    assert first.locator('[data-inspection-group="2"] input[type=date]:disabled').count()==2
-    first.locator('[data-inspection-group="1"]').locator('[data-period=start]').fill('2026-11-15')
-    first.locator('[data-inspection-group="1"]').locator('[data-period=end]').fill('2027-03-15')
     winter_items.locator('.item').first.click()
     assert summer_items.is_visible() and winter_items.is_visible()
     assert summer_items.get_by_role('heading',name='여름철 대비 안전점검').is_visible()
@@ -188,32 +183,27 @@ with sync_playwright() as p:
     assert first.locator('#inspections').bounding_box()['height']==training_height
     assert summer_items.bounding_box()['height']==winter_items.bounding_box()['height']==training_height
     assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
-    assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
+    assert '겨울철 대비 안전점검(2026.09.15 ~ 2027.03.15)' in first.locator('#output').input_value()
     winter_item=winter_items.locator('.item[aria-pressed=true]').inner_text()
-    winter.get_by_role('checkbox').uncheck()
+    winter.locator('[data-period=start]').fill('2026-09-16')
     assert summer_items.is_visible() and not winter_items.is_visible()
-    assert winter.locator('input[type=date]:disabled').count()==2
+    assert winter.locator('input[type=date]:enabled').count()==2
     assert '겨울철 대비 안전점검' not in first.locator('#output').input_value()
     assert first.evaluate('captureState().pausedInspectionSelections[1]')==0
     assert '1' not in first.evaluate('captureState().appliedInspections')
-    winter.get_by_role('checkbox').check()
+    winter.locator('[data-period=start]').fill('2026-09-15')
     assert winter_items.locator('.item[aria-pressed=true]').inner_text()==winter_item
     assert winter_items.locator('.inspection-selected span').inner_text()==winter_item
-    assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
+    assert '겨울철 대비 안전점검(2026.09.15 ~ 2027.03.15)' in first.locator('#output').input_value()
     winter.get_by_role('button',name='겨울철 대비 안전점검 날짜 초기화').click()
-    assert all(field.input_value()=='' for field in winter.locator('input[type=date]').all())
-    assert winter_items.locator('.item[aria-pressed=true]').inner_text()==winter_item
-    assert '겨울철 대비 안전점검(2026.11.15' not in first.locator('#output').input_value()
+    assert all(field.input_value()=='' and field.is_enabled() for field in winter.locator('input[type=date]').all())
+    assert not winter.get_by_role('checkbox').is_checked()
+    assert not winter_items.is_visible()
+    assert '겨울철 대비 안전점검' not in first.locator('#output').input_value()
     assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
-    winter.locator('[data-period=start]').fill('2026-11-15')
+    winter.locator('[data-period=start]').fill('2026-09-15')
     winter.locator('[data-period=end]').fill('2027-03-15')
-    winter.get_by_role('checkbox').uncheck()
-    winter.get_by_role('button',name='겨울철 대비 안전점검 날짜 초기화').click()
-    assert all(field.input_value()=='' and field.is_disabled() for field in winter.locator('input[type=date]').all())
-    winter.get_by_role('checkbox').check()
     assert winter_items.locator('.item[aria-pressed=true]').inner_text()==winter_item
-    winter.locator('[data-period=start]').fill('2026-11-15')
-    winter.locator('[data-period=end]').fill('2027-03-15')
     first.locator('#output-heading').click();first.locator('#misc-select-0').click()
     text=first.locator('#output').input_value()
     assert '\n  - ' in text and '◦' not in text
@@ -273,7 +263,7 @@ with sync_playwright() as p:
     switch('을조')
     assert second.locator('#output').input_value()==''
     assert second.locator('#items tr td:last-child').first.inner_text()=='0회'
-    second.locator('[data-inspection-group="0"] input[type=checkbox]').check()
+    assert second.locator('[data-inspection-group="0"] input[type=checkbox]').is_checked()
     second.locator('#items button').nth(1).click();second.locator('#inspection-panel-0 .item').nth(1).click()
     second.locator('#copy').click();second.wait_for_function("!document.querySelector('#copy').disabled")
     assert team_counts['을조']=={'일상|2':1,'inspection:0:1':1}
@@ -427,7 +417,7 @@ with sync_playwright() as p:
     second.reload();second.wait_for_function("!document.querySelector('#workspace').disabled")
     for team in ['갑조','을조','병조']:
         switch(team)
-        second.locator('[data-inspection-group="0"] input[type=checkbox]').check()
+        assert second.locator('[data-inspection-group="0"] input[type=checkbox]').is_checked()
         assert second.locator('#inspection-panel-0 .inspection-items tr[data-item-id="0"] .item').text_content()=='수정된 여름 점검 "공통"\n추가 사항'
         assert second.locator('#misc-select-0').inner_text().endswith('검침 관리')
     second.locator('#inspection-panel-0 .inspection-items tr[data-item-id="0"] .item').click()
