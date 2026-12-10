@@ -334,13 +334,12 @@ function saveInspectionDates(index,dates) {
   if (!shared?.enabled) {
     try {
       localStorage.setItem(inspectionStorageKey(team),JSON.stringify(periods));
-      inspectionSaveStatus.textContent = '날짜 저장 완료';
+      inspectionSaveStatus.textContent = '';
     } catch (_) {
       inspectionSaveStatus.textContent = '날짜를 저장하지 못했습니다. 브라우저 저장소를 확인해 주세요.';
     }
     return;
   }
-  inspectionSaveStatus.textContent = '날짜 저장 중…';
   const save = (inspectionDateSaves.get(team) ?? Promise.resolve()).then(async () => {
     const changes = {...unsavedInspectionDates.get(team)};
     changes[index] = {...changes[index],...dates};
@@ -349,7 +348,7 @@ function saveInspectionDates(index,dates) {
       await shared.saveInspectionPeriods(team,periods,changes);
       unsavedInspectionDates.delete(team);
       if (inspectionDateSaves.get(team)===save && team===activeTeam) {
-        inspectionSaveStatus.textContent = '날짜 저장 완료';
+        inspectionSaveStatus.textContent = '';
       }
     } catch (error) {
       if (inspectionDateSaves.get(team)===save && team===activeTeam) {

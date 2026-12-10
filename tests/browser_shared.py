@@ -99,13 +99,15 @@ with sync_playwright() as p:
     spring.get_by_role('checkbox').check()
     spring.locator('[data-period=start]').fill('2026-09-01')
     spring.locator('[data-period=end]').fill('2026-09-30')
-    first.wait_for_function("document.querySelector('#inspection-save-status').textContent==='날짜 저장 완료'")
+    first.wait_for_function("inspectionDateSaves.size===0")
+    assert not first.locator('#inspection-save-status').is_visible()
     second.goto(url);second.wait_for_function("!document.querySelector('#workspace').disabled")
     spring_on_second=second.locator('[data-inspection-group="2"]')
     assert spring_on_second.locator('[data-period=start]').input_value()=='2026-09-01'
     assert spring_on_second.locator('[data-period=end]').input_value()=='2026-09-30'
     spring_on_second.get_by_role('button',name='해빙기 대비 안전점검 날짜 초기화').click()
-    second.wait_for_function("document.querySelector('#inspection-save-status').textContent==='날짜 저장 완료'")
+    second.wait_for_function("inspectionDateSaves.size===0")
+    assert not second.locator('#inspection-save-status').is_visible()
     first.reload();first.wait_for_function("!document.querySelector('#workspace').disabled")
     assert all(field.input_value()=='' for field in spring.locator('input[type=date]').all())
     assert first.locator('#last-copied').inner_text()=='' and not copy_snapshots and not counts
