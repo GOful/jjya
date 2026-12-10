@@ -66,12 +66,8 @@
   let teamsReady = false, catalogPromise = null;
   const CATALOG_TTL = 60000;
   let catalogFetchedAt = 0;
-  // Date settings use versioned records with no copy events, independent of the last copied log.
-  const inspectionSettingsIds = {
-    '갑조':'ac7111c5-86c4-477e-9b72-24b50fb85f11',
-    '을조':'ac7111c5-86c4-477e-9b72-24b50fb85f12',
-    '병조':'ac7111c5-86c4-477e-9b72-24b50fb85f13'
-  };
+  // Reuse the original 갑조 settings record as the common schedule without creating copy events.
+  const inspectionSettingsId = 'ac7111c5-86c4-477e-9b72-24b50fb85f11';
   const validTeam = team => { if(!['갑조','을조','병조'].includes(team)) throw new Error('INVALID_TEAM'); };
   async function saveCatalogEntry(store,read,write,original,next) {
     const catalog=await store.readCatalog({force:true});
@@ -191,24 +187,27 @@
       try{return await db('rpc/adjust_usage_count',{method:'POST',body:{p_team:team,p_item_key:key,p_delta:delta,p_request_id:requestId}});}
       catch(error){if(error.status===404)throw new Error('COUNT_EDIT_MIGRATION_REQUIRED');throw error;}
     },
-    async readInspectionPeriods(team) {
-      validTeam(team);
-      const id = inspectionSettingsIds[team];
-      const [record] = await db(`work_logs?select=version,state&id=eq.${id}`);
+    async readInspectionPeriods() {
+      const [record] = await db(`work_logs?select=version,state&id=eq.${inspectionSettingsId}`);
       if (!record) return null;
       if (record.state?.kind !== 'inspection-periods' || !Array.isArray(record.state.periods)) {
         throw new Error('INVALID_INSPECTION_SETTINGS');
       }
-      return {version:record.version,periods:record.state.periods};
+      return {version:record.version,periods:record.state.periods,enabled:record.state.enabled};
     },
-    async saveInspectionPeriods(team, initialPeriods, changes) {
+    async saveInspectionPeriods(initial, changes) {
       for (let attempt=0; attempt<4; attempt++) {
-        const saved = await this.readInspectionPeriods(team);
-        const periods = (saved?.periods ?? initialPeriods).map((period,i)=>({...period,...changes[i]}));
+        const saved = await this.readInspectionPeriods();
+        const periods = (saved?.periods ?? initial.periods).map((period,i)=>({...period,...changes[i]?.dates}));
+        const enabled = new Set(saved?.enabled ?? initial.enabled);
+        Object.entries(changes).forEach(([index,change])=>{
+          if (change.enabled === true) enabled.add(Number(index));
+          if (change.enabled === false) enabled.delete(Number(index));
+        });
         try {
           await this.save({
-            team,id:inspectionSettingsIds[team],version:saved?.version ?? 0,
-            body:'기간별 점검 날짜 설정',state:{kind:'inspection-periods',periods}
+            team:'갑조',id:inspectionSettingsId,version:saved?.version ?? 0,
+            body:'기간별 점검 설정',state:{kind:'inspection-periods',periods,enabled:[...enabled]}
           });
           return;
         } catch (error) {

@@ -103,7 +103,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .tbm-activity-list input{flex:0 0 auto;margin-top:2px!important}
 </style>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=inspection-periods"></script>
+<script src="cloud.js?v=shared-inspection-settings"></script>
 <script src="hwpx.js?v=20261121-download-label" defer></script>
 <script src="assets/tbm-layout.js?v=20261121-download-label" defer></script>
 <script src="tbm.js?v=save-picker" defer></script>
@@ -315,50 +315,51 @@ let inspectionSelections = {}, appliedInspections = {}, pausedInspectionSelectio
 const inspectionPeriods = INSPECTIONS.map(() => ({start:'', end:''}));
 const inspectionStatus = document.querySelector('#inspection-status');
 const inspectionSaveStatus = document.querySelector('#inspection-save-status');
-const inspectionDateSaves = new Map();
-const unsavedInspectionDates = new Map();
-const inspectionStorageKey = team => `jjya.inspection-periods:${team}`;
+let inspectionDateSave = null;
+let unsavedInspectionSettings = {};
+const inspectionStorageKey = 'jjya.inspection-periods:갑조';
 function validInspectionPeriods(periods) {
   return Array.isArray(periods) && periods.length===INSPECTIONS.length &&
     periods.every(period=>period && ['start','end'].every(key=>typeof period[key]==='string' && (!period[key] || /^\d{4}-\d{2}-\d{2}$/.test(period[key]))));
 }
+function validInspectionEnabled(enabled) {
+  return Array.isArray(enabled) && enabled.every(i=>Number.isInteger(i) && INSPECTIONS[i]);
+}
 function loadLocalInspectionPeriods() {
   try {
-    const periods = JSON.parse(localStorage.getItem(inspectionStorageKey(activeTeam)));
+    const stored = JSON.parse(localStorage.getItem(inspectionStorageKey));
+    const periods = Array.isArray(stored) ? stored : stored?.periods;
     if (validInspectionPeriods(periods)) periods.forEach((period,i)=>inspectionPeriods[i]={...period});
-  } catch (_) { /* Use the default dates when storage cannot be read. */ }
+    if (validInspectionEnabled(stored?.enabled)) stored.enabled.forEach(i=>enabledInspections.add(i));
+  } catch (_) { /* Use the default settings when storage cannot be read. */ }
 }
-function saveInspectionDates(index,dates) {
-  const team = activeTeam;
-  const periods = inspectionPeriods.map(period=>({...period}));
+function saveInspectionSettings(index,change) {
+  const settings = {periods:inspectionPeriods.map(period=>({...period})),enabled:[...enabledInspections]};
   if (!shared?.enabled) {
     try {
-      localStorage.setItem(inspectionStorageKey(team),JSON.stringify(periods));
+      localStorage.setItem(inspectionStorageKey,JSON.stringify(settings));
       inspectionSaveStatus.textContent = '';
     } catch (_) {
-      inspectionSaveStatus.textContent = '날짜를 저장하지 못했습니다. 브라우저 저장소를 확인해 주세요.';
+      inspectionSaveStatus.textContent = '점검 설정을 저장하지 못했습니다. 브라우저 저장소를 확인해 주세요.';
     }
     return;
   }
-  const save = (inspectionDateSaves.get(team) ?? Promise.resolve()).then(async () => {
-    const changes = {...unsavedInspectionDates.get(team)};
-    changes[index] = {...changes[index],...dates};
-    unsavedInspectionDates.set(team,changes);
+  const save = (inspectionDateSave ?? Promise.resolve()).then(async () => {
+    const pending = unsavedInspectionSettings[index];
+    unsavedInspectionSettings[index] = {...pending,...change,dates:{...pending?.dates,...change.dates}};
     try {
-      await shared.saveInspectionPeriods(team,periods,changes);
-      unsavedInspectionDates.delete(team);
-      if (inspectionDateSaves.get(team)===save && team===activeTeam) {
-        inspectionSaveStatus.textContent = '';
-      }
+      await shared.saveInspectionPeriods(settings,unsavedInspectionSettings);
+      unsavedInspectionSettings = {};
+      if (inspectionDateSave===save) inspectionSaveStatus.textContent = '';
     } catch (error) {
-      if (inspectionDateSaves.get(team)===save && team===activeTeam) {
-        inspectionSaveStatus.textContent = friendlyError(error,'날짜를 저장하지 못했습니다. 다시 변경해 주세요.');
+      if (inspectionDateSave===save) {
+        inspectionSaveStatus.textContent = friendlyError(error,'점검 설정을 저장하지 못했습니다. 다시 변경해 주세요.');
       }
     } finally {
-      if (inspectionDateSaves.get(team)===save) inspectionDateSaves.delete(team);
+      if (inspectionDateSave===save) inspectionDateSave = null;
     }
   });
-  inspectionDateSaves.set(team,save);
+  inspectionDateSave = save;
 }
 const enabledInspections = new Set();
 const inspectionKey = (i,j) => `inspection:${i}:${j}`;
@@ -419,7 +420,7 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
   resetDates.addEventListener('click', () => {
     if (busy || cloudWorking) return;
     inspectionPeriods[i] = {start:'',end:''};
-    saveInspectionDates(i,{start:'',end:''});
+    saveInspectionSettings(i,{dates:{start:'',end:''},enabled:checkbox.checked});
     if (i in inspectionSelections) applyInspectionSelection(inspectionSelections);
     else if (checkbox.checked) restorePausedInspection(i);
     renderInspections();
@@ -437,18 +438,20 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
       checkbox.checked = true;
       return;
     }
+    saveInspectionSettings(i,{enabled:checkbox.checked});
     renderInspections();
     checkbox.focus({preventScroll:true});
   });
   dates.forEach(input => input.addEventListener('change', () => {
     if (copyButton.dataset.copying) return;
     inspectionPeriods[i][input.dataset.period] = input.value;
-    saveInspectionDates(i,{[input.dataset.period]:input.value});
+
     if (inspectionDaysLeft(i) >= 0) {
       if (i in inspectionSelections) applyInspectionSelection(inspectionSelections);
       else restorePausedInspection(i);
     }
     renderInspections();
+    saveInspectionSettings(i,{dates:{[input.dataset.period]:input.value},enabled:checkbox.checked});
   }));
   inspectionOptions.append(group);
   document.querySelector('#inspection-panels').append(panel);
@@ -785,7 +788,7 @@ function applyCatalog(data) {
   buildMisc(); render(); renderInspections();
   document.dispatchEvent(new CustomEvent('jjya:catalog-updated'));
 }
-function restoreLog(log, savedPeriods) {
+function restoreLog(log, periods, enabled) {
   const state=log.state;
   if (!validState(state) || (log.team && log.team!==activeTeam) || (state.team && state.team!==activeTeam)) throw new Error('INVALID_STATE');
   category.value=state.category;
@@ -796,11 +799,17 @@ function restoreLog(log, savedPeriods) {
   pending={...state.pending,riskText:state.pending.riskText || (previousRiskLine ? previousRiskLine.slice('* 위험예지훈련 실시('.length,-1) : DATA.find(item=>item[0]===state.pending.id)[2]),countedInspections:new Set()};
   inspectionSelections={...state.inspectionSelections};appliedInspections={...state.appliedInspections};
   pausedInspectionSelections={...state.pausedInspectionSelections};
-  (savedPeriods ?? state.inspectionPeriods).forEach((period,i)=>inspectionPeriods[i]={...period});
+  periods.forEach((period,i)=>inspectionPeriods[i]={...period});
   miscSelections=new Set(state.miscSelections);insertedInspection=state.insertedInspection;insertedMisc=state.insertedMisc;insertedOffice=state.insertedOffice || '';
   activeLogId=log.id;activeLogVersion=log.version;output.value=log.body;dirty=false;
-  if (savedPeriods && Object.keys(inspectionSelections).some(i=>
-    ['start','end'].some(key=>savedPeriods[i][key]!==state.inspectionPeriods[i][key]))) {
+  const disabled = [...enabledInspections].filter(i=>!enabled.has(i));
+  pauseInspections(disabled);
+  enabled.forEach(i=>{
+    enabledInspections.add(i);
+    if (!(inspectionDaysLeft(i)<0)) restorePausedInspection(i);
+  });
+  if (Object.keys(inspectionSelections).some(i=>
+    ['start','end'].some(key=>periods[i][key]!==state.inspectionPeriods[i][key]))) {
     applyInspectionSelection(inspectionSelections);
   }
   render();renderInspections();renderMisc();copyButton.disabled=false;status.textContent='';
@@ -825,24 +834,34 @@ function resetTeamSelection() {
   activeLogId=crypto.randomUUID();activeLogVersion=0;dirty=false;setLastCopied(null);renderInspections();renderMisc();
 }
 async function loadTeam(team) {
-  await inspectionDateSaves.get(team);
+  await inspectionDateSave;
   const [snapshot,dateSettings] = await Promise.all([
     shared.snapshot(team),
-    shared.readInspectionPeriods(team)
+    shared.readInspectionPeriods()
   ]);
   const copied=snapshot.copied;
   const draft=teamDrafts.get(team);
-  const pendingDates = unsavedInspectionDates.get(team);
-  const previousPeriods = draft?.state.inspectionPeriods ?? copied?.state?.inspectionPeriods;
-  const savedPeriods = validInspectionPeriods(dateSettings?.periods) ? dateSettings.periods :
-    pendingDates ? (validInspectionPeriods(previousPeriods) ? previousPeriods : INSPECTIONS.map(()=>({start:'',end:''}))) : null;
-  const periods = savedPeriods?.map((period,i)=>({...period,...pendingDates?.[i]}));
+  const legacy = !validInspectionPeriods(dateSettings?.periods) || !validInspectionEnabled(dateSettings?.enabled)
+    ? (team==='갑조' ? copied : await shared.latestCopy('갑조'))?.state : null;
+  const savedPeriods = validInspectionPeriods(dateSettings?.periods) ? dateSettings.periods : legacy?.inspectionPeriods;
+  const periods = (validInspectionPeriods(savedPeriods) ? savedPeriods : INSPECTIONS.map(()=>({start:'',end:''})))
+    .map((period,i)=>({...period,...unsavedInspectionSettings[i]?.dates}));
+  const previousEnabled = validInspectionEnabled(dateSettings?.enabled) ? dateSettings.enabled : legacy?.enabledInspections;
+  const enabled = new Set(validInspectionEnabled(previousEnabled) ? previousEnabled :
+    Object.keys(legacy?.inspectionSelections ?? {}).map(Number).filter(i=>INSPECTIONS[i]));
+  Object.entries(unsavedInspectionSettings).forEach(([index,change])=>{
+    if (change.enabled === true) enabled.add(Number(index));
+    if (change.enabled === false) enabled.delete(Number(index));
+  });
   applyCatalog(snapshot.catalog.data);
   activeTeam=team;counts=snapshot.counts;countEditOrders.clear();resetTeamSelection();
-  if(draft){restoreLog(draft,periods);dirty=true;setLastCopied(copied?.updated_at);}
-  else if(copied)restoreLog(copied,periods);
-  else periods?.forEach((period,i)=>inspectionPeriods[i]={...period});
-  if(pendingDates) inspectionSaveStatus.textContent = '저장되지 않은 날짜가 있습니다. 날짜를 다시 변경해 주세요.';
+  if(draft){restoreLog(draft,periods,enabled);dirty=true;setLastCopied(copied?.updated_at);}
+  else if(copied)restoreLog(copied,periods,enabled);
+  else {
+    periods.forEach((period,i)=>inspectionPeriods[i]={...period});
+    enabled.forEach(i=>enabledInspections.add(i));
+  }
+  if(Object.keys(unsavedInspectionSettings).length) inspectionSaveStatus.textContent = '저장되지 않은 점검 설정이 있습니다. 다시 변경해 주세요.';
   render();renderInspections();
   try{localStorage.setItem('jjya.last-team',team);}catch(_){}
   cloudMessage(shared.teamsReady ? '' : '조별 집계 설정 SQL 적용 전입니다. 기존 기록은 갑조로 표시합니다.');
@@ -1002,7 +1021,7 @@ document.querySelector('#extra-edit-form').addEventListener('submit',async event
 window.getTbmRiskCatalog = () => DATA.map(item=>({id:item[0],category:item[1],risk:item[2],rules:item[3]}));
 workspace.addEventListener('input',event=>{if(shared?.enabled&&!event.target.matches('#inspections input[type=date]'))dirty=true;});
 workspace.addEventListener('click',event=>{if(shared?.enabled&&event.target.closest('.item,.remove-selection,#misc-items button'))dirty=true;});
-window.addEventListener('beforeunload',event=>{if(shared?.enabled&&(dirty||inspectionDateSaves.size||unsavedInspectionDates.size)){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(shared?.enabled&&(dirty||inspectionDateSave||Object.keys(unsavedInspectionSettings).length)){event.preventDefault();event.returnValue='';}});
 if(shared?.enabled){
   workspace.disabled=true;
   cloudAction(async()=>{await connect(await shared.start());});
