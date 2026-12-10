@@ -101,9 +101,8 @@ with sync_playwright() as p:
     winter=first.locator('[data-inspection-group="1"]')
     summer_items=first.locator('#inspection-panel-0')
     winter_items=first.locator('#inspection-panel-1')
-    winter_tab=first.locator('[aria-controls="inspection-panel-1"]')
     assert first.locator('section.card[aria-labelledby="inspection-heading"]').get_by_role('checkbox').count()==6
-    assert first.locator('section.card[aria-labelledby="inspection-picker-heading"]').locator('#inspection-panels').count()==1
+    assert first.locator('section[aria-labelledby="inspection-picker-heading"]').locator('#inspection-panels').count()==1
     assert first.locator('#inspection-periods input:visible').count()==0
     assert not summer_items.is_visible()
     summer.click()
@@ -115,18 +114,18 @@ with sync_playwright() as p:
     winter.get_by_role('checkbox').check()
     first.locator('[data-inspection-period="1"]').locator('[data-period=start]').fill('2026-11-15')
     first.locator('[data-inspection-period="1"]').locator('[data-period=end]').fill('2027-03-15')
-    winter_tab.click()
     winter_items.locator('.item').first.click()
-    assert not summer_items.is_visible() and winter_items.is_visible()
-    first.locator('[aria-controls="inspection-panel-0"]').click()
-    assert summer_items.locator('[aria-pressed=true]').is_visible() and not winter_items.is_visible()
+    assert summer_items.is_visible() and winter_items.is_visible()
+    assert summer_items.get_by_role('heading',name='여름철 대비 안전점검').is_visible()
+    assert winter_items.get_by_role('heading',name='겨울철 대비 안전점검').is_visible()
+    assert summer_items.locator('[aria-pressed=true]').is_visible()
+    assert summer_items.bounding_box()['y']==winter_items.bounding_box()['y']
     assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
     assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
     winter.get_by_role('checkbox').uncheck()
-    assert not winter_tab.is_visible() and not winter_items.is_visible()
+    assert summer_items.is_visible() and not winter_items.is_visible()
     assert '겨울철 대비 안전점검' not in first.locator('#output').input_value()
     winter.get_by_role('checkbox').check()
-    winter_tab.click()
     winter_items.locator('.item').first.click()
     first.locator('#output-heading').click();first.locator('#misc-select-0').click()
     text=first.locator('#output').input_value()
