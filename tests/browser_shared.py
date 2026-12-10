@@ -132,6 +132,9 @@ with sync_playwright() as p:
     assert '여름철 대비 안전점검' not in first.locator('#output').input_value()
     summer_items.get_by_role('button',name=summer_item,exact=True).click()
     assert summer_items.bounding_box()['y']==winter_items.bounding_box()['y']
+    training_height=first.locator('[aria-labelledby="list-heading"]').bounding_box()['height']
+    assert first.locator('#inspections').bounding_box()['height']==training_height
+    assert summer_items.bounding_box()['height']==winter_items.bounding_box()['height']==training_height
     assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
     assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
     winter_item=winter_items.locator('.item[aria-pressed=true]').inner_text()
@@ -145,6 +148,20 @@ with sync_playwright() as p:
     assert winter_items.locator('.item[aria-pressed=true]').inner_text()==winter_item
     assert winter_items.locator('.inspection-selected span').inner_text()==winter_item
     assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
+    winter.get_by_role('button',name='겨울철 대비 안전점검 날짜 초기화').click()
+    assert all(field.input_value()=='' for field in winter.locator('input[type=date]').all())
+    assert winter_items.locator('.item[aria-pressed=true]').inner_text()==winter_item
+    assert '겨울철 대비 안전점검(2026.11.15' not in first.locator('#output').input_value()
+    assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
+    winter.locator('[data-period=start]').fill('2026-11-15')
+    winter.locator('[data-period=end]').fill('2027-03-15')
+    winter.get_by_role('checkbox').uncheck()
+    winter.get_by_role('button',name='겨울철 대비 안전점검 날짜 초기화').click()
+    assert all(field.input_value()=='' and field.is_disabled() for field in winter.locator('input[type=date]').all())
+    winter.get_by_role('checkbox').check()
+    assert winter_items.locator('.item[aria-pressed=true]').inner_text()==winter_item
+    winter.locator('[data-period=start]').fill('2026-11-15')
+    winter.locator('[data-period=end]').fill('2027-03-15')
     first.locator('#output-heading').click();first.locator('#misc-select-0').click()
     text=first.locator('#output').input_value()
     assert '\n  - ' in text and '◦' not in text
