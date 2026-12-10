@@ -13,16 +13,14 @@ input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min
 .table-wrap{height:350px;overflow:auto;border:1px solid #e2e8ed;border-radius:9px;scrollbar-width:thin;scrollbar-color:#cad6de transparent}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.6}th{white-space:nowrap;position:sticky;top:0;z-index:1;background:#f4f7f9;color:#6b7c89;text-align:left;font-size:12px;font-weight:600}td,th{padding:11px 12px;border-bottom:1px solid #edf0f3;vertical-align:middle}th:first-child,td:first-child{width:76px;color:#6b7c89;font-size:12px;overflow-wrap:anywhere}th:last-child,td:last-child{width:68px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}#inspection-picker th:first-child,#inspection-picker td:first-child{width:44px;text-align:center}.item{display:block;width:100%;padding:0;background:none;border:0;color:#2d4557;text-align:left;font-weight:400;line-height:1.7;overflow-wrap:anywhere}.item:hover{color:#176654}tbody tr:hover{background:#f6faf8}tr.selected{background:#edf7f2}tr.selected .item{color:#176654;font-weight:600}
 #risk-selected,#misc-selected{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#risk-selected:empty,#misc-selected:empty,#inspection-status:empty,#inspection-save-status:empty,#misc-status:empty{display:none}.selection-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border-radius:7px;background:#edf7f2;font-size:12px;line-height:1.6;color:#24634f}.selection-chip span{overflow-wrap:anywhere}.remove-selection{flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:#4c7e6d;font-size:21px;line-height:1}.remove-selection:hover{background:#d7ece2}
 #misc-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#misc-items button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border:1px solid #e0e6eb;border-radius:8px;background:#fff;color:#2d4557;font-size:13px;line-height:1.5;min-height:46px}#misc-items button:hover{border-color:#a9c8bb;background:#f7fbf9}#misc-items button.selected{background:#edf7f2;border-color:#8cbba7;color:#176654}#misc-items .number{font-size:12px;color:#8998a3;font-variant-numeric:tabular-nums}
+#inspection-heading small{font-size:.75em;font-weight:500;color:#6b7c89;margin-left:3px}
 #inspection-options{display:grid;gap:6px}
 #inspection-save-status{margin:8px 0 0;font-size:12px;color:#526779}
 .inspection-option{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:8px;padding:7px 8px;border:1px solid #e0e6eb;border-radius:8px}
-.inspection-option:has(input:checked){border-color:#8cbba7;background:#f2f8f5}
+.inspection-option.is-active{border-color:#8cbba7;background:#f2f8f5}
 .inspection-choice{display:flex;align-items:center;gap:7px;min-height:34px;color:#435c6e;font-size:12px;font-weight:600;line-height:1.45}
 .inspection-deadline{flex:none;padding:2px 5px;border-radius:5px;background:#edf7f2;color:#176654;font-size:10px;white-space:nowrap}
 .inspection-deadline.expired{background:#faeee8;color:#a1432e}
-.inspection-choice input{appearance:none;flex:none;width:16px;height:16px;margin:0;border:1px solid #9aabb7;border-radius:4px;background:#fff;display:grid;place-items:center}
-.inspection-choice input:checked{background:#176654;border-color:#176654}
-.inspection-choice input:checked::after{content:"";width:4px;height:8px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .inspection-date-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:5px}
 .inspection-date-range>span{font-size:13px;color:#6b7c89}
 .inspection-option input[type=date]{height:34px}
@@ -130,7 +128,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 <div id="risk-selected"></div>
 </section>
   <section class="card" id="inspections" aria-labelledby="inspection-heading">
-    <h2 id="inspection-heading"><span class="step">2</span>기간별 점검 설정</h2>
+    <h2 id="inspection-heading"><span class="step">2</span><span>기간별 점검 설정<small>(날짜입력)</small></span></h2>
     <div id="inspection-options" role="group" aria-label="점검 종류"></div>
     <p id="inspection-save-status" role="status" aria-live="polite"></p>
     <p id="inspection-status" role="status" aria-live="polite"></p>
@@ -142,8 +140,8 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
     <div id="inspection-panels"></div>
   </section>
 <template id="inspection-group-template">
-  <div class="inspection-option">
-    <label class="inspection-choice"><input type="checkbox" disabled><span></span><span class="inspection-deadline" hidden></span></label>
+  <div class="inspection-option" role="group">
+    <div class="inspection-choice"><span></span><span class="inspection-deadline" hidden></span><span class="visually-hidden inspection-period-status"></span></div>
     <div class="inspection-date-range">
       <input type="date" data-period="start">
       <span aria-hidden="true">~</span>
@@ -397,12 +395,13 @@ function syncInspectionSelections(today, refreshText) {
 const inspectionGroups = INSPECTIONS.map((_,i) => {
   const [group,panel] = inspectionGroupTemplate.content.cloneNode(true).children;
   group.dataset.inspectionGroup = i;
-  const checkbox = group.querySelector('input[type=checkbox]');
   const title = group.querySelector('.inspection-choice span');
   title.id = `inspection-option-title-${i}`;
-  checkbox.setAttribute('aria-labelledby',title.id);
+  group.setAttribute('aria-labelledby',title.id);
   const deadline = group.querySelector('.inspection-deadline');
   deadline.id = `inspection-deadline-${i}`;
+  const periodStatus = group.querySelector('.inspection-period-status');
+  periodStatus.id = `inspection-period-status-${i}`;
   const table = panel.querySelector('table');
   const body = panel.querySelector('.inspection-items');
   const selection = panel.querySelector('.inspection-selected');
@@ -438,7 +437,7 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
   }));
   inspectionOptions.append(group);
   document.querySelector('#inspection-panels').append(panel);
-  return {group,checkbox,title,deadline,table,body,dates,resetDates,cardTitle,panel,selection,selectionText,removeSelection};
+  return {group,title,deadline,periodStatus,table,body,dates,resetDates,cardTitle,panel,selection,selectionText,removeSelection};
 });
 function renderInspections(refreshText = false) {
   renderedInspectionDate = inspectionToday();
@@ -450,20 +449,21 @@ function renderInspections(refreshText = false) {
     const current = inspectionOptions.children[position];
     if (group !== current) inspectionOptions.insertBefore(group,current);
   });
-  inspectionGroups.forEach(({checkbox,title,deadline,table,body,dates,resetDates,cardTitle,panel,selection,selectionText,removeSelection},i) => {
+  inspectionGroups.forEach(({group,title,deadline,periodStatus,table,body,dates,resetDates,cardTitle,panel,selection,selectionText,removeSelection},i) => {
     const [name,,entries] = INSPECTIONS[i];
     title.textContent = name;
     cardTitle.textContent = name;
     table.setAttribute('aria-label', name);
-    checkbox.checked = enabledInspections.has(i);
+    const active = enabledInspections.has(i);
+    group.classList.toggle('is-active',active);
+    periodStatus.textContent = active ? '점검 기간 진행 중' : '현재 점검 기간 아님';
     const days = inspectionDaysLeft(i,renderedInspectionDate);
     deadline.hidden = days === null;
     deadline.classList.toggle('expired',days < 0);
     deadline.textContent = days === null ? '' : days === 0 ? 'D-Day' : days < 0 ? `D+${-days}` : `D-${days}`;
     deadline.title = days < 0 ? '종료일이 지난 점검입니다.' : '종료일까지 남은 날짜';
-    if (days === null) checkbox.removeAttribute('aria-describedby');
-    else checkbox.setAttribute('aria-describedby',deadline.id);
-    panel.hidden = !checkbox.checked;
+    group.setAttribute('aria-describedby',days === null ? periodStatus.id : `${periodStatus.id} ${deadline.id}`);
+    panel.hidden = !active;
     resetDates.disabled = busy || !(inspectionPeriods[i].start || inspectionPeriods[i].end);
     resetDates.setAttribute('aria-label', `${name} 날짜 초기화`);
     dates.forEach(input => {
@@ -476,7 +476,7 @@ function renderInspections(refreshText = false) {
     selectionText.textContent = selected ?? '';
     removeSelection.setAttribute('aria-label', `${name} 항목 선택 해제`);
     body.replaceChildren();
-    if (!checkbox.checked) return;
+    if (!active) return;
     entries.map((text,j) => ({text,j})).sort(countComparator(`inspection:${i}`,item=>item.j,item=>counts[inspectionKey(i,item.j)]||0)).forEach(({text,j}) => {
       const row = document.createElement('tr');
       if (inspectionSelections[i] === j) row.className = 'selected';
