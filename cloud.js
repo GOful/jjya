@@ -66,6 +66,12 @@
   let teamsReady = false, catalogPromise = null;
   const CATALOG_TTL = 60000;
   let catalogFetchedAt = 0;
+  // Date settings use versioned records with no copy events, independent of the last copied log.
+  const inspectionSettingsIds = {
+    '갑조':'ac7111c5-86c4-477e-9b72-24b50fb85f11',
+    '을조':'ac7111c5-86c4-477e-9b72-24b50fb85f12',
+    '병조':'ac7111c5-86c4-477e-9b72-24b50fb85f13'
+  };
   const validTeam = team => { if(!['갑조','을조','병조'].includes(team)) throw new Error('INVALID_TEAM'); };
   async function saveCatalogEntry(store,read,write,original,next) {
     const catalog=await store.readCatalog({force:true});
@@ -184,6 +190,31 @@
       validTeam(team);
       try{return await db('rpc/adjust_usage_count',{method:'POST',body:{p_team:team,p_item_key:key,p_delta:delta,p_request_id:requestId}});}
       catch(error){if(error.status===404)throw new Error('COUNT_EDIT_MIGRATION_REQUIRED');throw error;}
+    },
+    async readInspectionPeriods(team) {
+      validTeam(team);
+      const id = inspectionSettingsIds[team];
+      const [record] = await db(`work_logs?select=version,state&id=eq.${id}`);
+      if (!record) return null;
+      if (record.state?.kind !== 'inspection-periods' || !Array.isArray(record.state.periods)) {
+        throw new Error('INVALID_INSPECTION_SETTINGS');
+      }
+      return {version:record.version,periods:record.state.periods};
+    },
+    async saveInspectionPeriods(team, initialPeriods, changes) {
+      for (let attempt=0; attempt<4; attempt++) {
+        const saved = await this.readInspectionPeriods(team);
+        const periods = (saved?.periods ?? initialPeriods).map((period,i)=>({...period,...changes[i]}));
+        try {
+          await this.save({
+            team,id:inspectionSettingsIds[team],version:saved?.version ?? 0,
+            body:'기간별 점검 날짜 설정',state:{kind:'inspection-periods',periods}
+          });
+          return;
+        } catch (error) {
+          if (!error.message?.includes('VERSION_CONFLICT') || attempt===3) throw error;
+        }
+      }
     },
     async load(id) {
       const rows = await db(`work_logs?select=*&id=eq.${encodeURIComponent(id)}`);

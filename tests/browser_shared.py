@@ -53,7 +53,8 @@ def respond(route):
         result = counts
     elif path.startswith('/rest/v1/work_logs'):
         if '&id=eq.' in path:
-            result = [logs[path.split('&id=eq.')[1]]]
+            log = logs.get(path.split('&id=eq.')[1])
+            result = [log] if log else []
         else:
             result = [dict(id=log['id'],version=log['version'],updated_at=log['updated_at']) for log in reversed(list(logs.values()))]
     elif path.startswith('/rest/v1/rpc/save_work_log'):
@@ -94,6 +95,21 @@ with sync_playwright() as p:
     first.goto(url);first.wait_for_function("!document.querySelector('#workspace').disabled")
     assert first.locator('#shared-tools,#save-log,#catalog-dialog,#cloud-mode').count()==0
     assert first.locator('#last-copied').inner_text()==''
+    spring=first.locator('[data-inspection-group="2"]')
+    spring.get_by_role('checkbox').check()
+    spring.locator('[data-period=start]').fill('2026-09-01')
+    spring.locator('[data-period=end]').fill('2026-09-30')
+    first.wait_for_function("document.querySelector('#inspection-save-status').textContent==='날짜 저장 완료'")
+    second.goto(url);second.wait_for_function("!document.querySelector('#workspace').disabled")
+    spring_on_second=second.locator('[data-inspection-group="2"]')
+    assert spring_on_second.locator('[data-period=start]').input_value()=='2026-09-01'
+    assert spring_on_second.locator('[data-period=end]').input_value()=='2026-09-30'
+    spring_on_second.get_by_role('button',name='해빙기 대비 안전점검 날짜 초기화').click()
+    second.wait_for_function("document.querySelector('#inspection-save-status').textContent==='날짜 저장 완료'")
+    first.reload();first.wait_for_function("!document.querySelector('#workspace').disabled")
+    assert all(field.input_value()=='' for field in spring.locator('input[type=date]').all())
+    assert first.locator('#last-copied').inner_text()=='' and not copy_snapshots and not counts
+
     assert first.locator('#misc-items button span:last-child').all_text_contents()==['서무업무','전력량 검침','안전점검의 날','소화기 점검','음주측정기 점검','소방점검 입회','바닥왁스 작업 입회']
     assert first.locator('#misc-items .number').all_text_contents()==[str(i) for i in range(1,8)]
     first.locator('#misc-select-6').click()

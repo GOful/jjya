@@ -11,9 +11,10 @@
 .card{background:#fff;border:1px solid #e0e6eb;border-radius:14px;padding:22px;margin-top:18px;box-shadow:0 2px 6px #25394b03;min-width:0}.inspection-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.inspection-columns .card{margin:0}.bar{margin-bottom:18px;min-width:0}.training-toolbar{display:grid;grid-template-columns:minmax(120px,180px)}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field>span{font-size:12px;font-weight:600;color:#6b7c89}
 input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min-width:0;height:40px;border:1px solid #d5dfe6;border-radius:7px;padding:0 9px;background:#fff;color:#263e50;font-size:13px}input[type=date]{font-size:12px;padding:0 6px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7cbca9;outline-offset:2px}
 .table-wrap{height:350px;overflow:auto;border:1px solid #e2e8ed;border-radius:9px;scrollbar-width:thin;scrollbar-color:#cad6de transparent}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.6}th{white-space:nowrap;position:sticky;top:0;z-index:1;background:#f4f7f9;color:#6b7c89;text-align:left;font-size:12px;font-weight:600}td,th{padding:11px 12px;border-bottom:1px solid #edf0f3;vertical-align:middle}th:first-child,td:first-child{width:76px;color:#6b7c89;font-size:12px;overflow-wrap:anywhere}th:last-child,td:last-child{width:68px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}#inspection-picker th:first-child,#inspection-picker td:first-child{width:44px;text-align:center}.item{display:block;width:100%;padding:0;background:none;border:0;color:#2d4557;text-align:left;font-weight:400;line-height:1.7;overflow-wrap:anywhere}.item:hover{color:#176654}tbody tr:hover{background:#f6faf8}tr.selected{background:#edf7f2}tr.selected .item{color:#176654;font-weight:600}
-#risk-selected,#misc-selected{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#risk-selected:empty,#misc-selected:empty,#inspection-status:empty,#misc-status:empty{display:none}.selection-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border-radius:7px;background:#edf7f2;font-size:12px;line-height:1.6;color:#24634f}.selection-chip span{overflow-wrap:anywhere}.remove-selection{flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:#4c7e6d;font-size:21px;line-height:1}.remove-selection:hover{background:#d7ece2}
+#risk-selected,#misc-selected{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#risk-selected:empty,#misc-selected:empty,#inspection-status:empty,#inspection-save-status:empty,#misc-status:empty{display:none}.selection-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border-radius:7px;background:#edf7f2;font-size:12px;line-height:1.6;color:#24634f}.selection-chip span{overflow-wrap:anywhere}.remove-selection{flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:#4c7e6d;font-size:21px;line-height:1}.remove-selection:hover{background:#d7ece2}
 #misc-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#misc-items button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border:1px solid #e0e6eb;border-radius:8px;background:#fff;color:#2d4557;font-size:13px;line-height:1.5;min-height:46px}#misc-items button:hover{border-color:#a9c8bb;background:#f7fbf9}#misc-items button.selected{background:#edf7f2;border-color:#8cbba7;color:#176654}#misc-items .number{font-size:12px;color:#8998a3;font-variant-numeric:tabular-nums}
 #inspection-options{display:grid;gap:6px}
+#inspection-save-status{margin:8px 0 0;font-size:12px;color:#526779}
 .inspection-option{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:8px;padding:7px 8px;border:1px solid #e0e6eb;border-radius:8px}
 .inspection-option:has(input:checked){border-color:#8cbba7;background:#f2f8f5}
 .inspection-choice{display:flex;align-items:center;gap:7px;min-height:34px;cursor:pointer;color:#435c6e;font-size:12px;font-weight:600;line-height:1.45}
@@ -102,7 +103,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .tbm-activity-list input{flex:0 0 auto;margin-top:2px!important}
 </style>
 <script src="supabase-config.js"></script>
-<script src="cloud.js"></script>
+<script src="cloud.js?v=inspection-periods"></script>
 <script src="hwpx.js?v=20261121-download-label" defer></script>
 <script src="assets/tbm-layout.js?v=20261121-download-label" defer></script>
 <script src="tbm.js?v=save-picker" defer></script>
@@ -129,6 +130,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
   <section class="card" id="inspections" aria-labelledby="inspection-heading">
     <h2 id="inspection-heading"><span class="step">2</span>기간별 점검 설정</h2>
     <div id="inspection-options" role="group" aria-label="점검 종류"></div>
+    <p id="inspection-save-status" role="status" aria-live="polite"></p>
     <p id="inspection-status" role="status" aria-live="polite"></p>
   </section>
 </div>
@@ -312,6 +314,53 @@ let insertedInspection = '';
 let inspectionSelections = {}, appliedInspections = {}, pausedInspectionSelections = {};
 const inspectionPeriods = INSPECTIONS.map(() => ({start:'', end:''}));
 const inspectionStatus = document.querySelector('#inspection-status');
+const inspectionSaveStatus = document.querySelector('#inspection-save-status');
+const inspectionDateSaves = new Map();
+const unsavedInspectionDates = new Map();
+const inspectionStorageKey = team => `jjya.inspection-periods:${team}`;
+function validInspectionPeriods(periods) {
+  return Array.isArray(periods) && periods.length===INSPECTIONS.length &&
+    periods.every(period=>period && ['start','end'].every(key=>typeof period[key]==='string' && (!period[key] || /^\d{4}-\d{2}-\d{2}$/.test(period[key]))));
+}
+function loadLocalInspectionPeriods() {
+  try {
+    const periods = JSON.parse(localStorage.getItem(inspectionStorageKey(activeTeam)));
+    if (validInspectionPeriods(periods)) periods.forEach((period,i)=>inspectionPeriods[i]={...period});
+  } catch (_) { /* Use the default dates when storage cannot be read. */ }
+}
+function saveInspectionDates(index,dates) {
+  const team = activeTeam;
+  const periods = inspectionPeriods.map(period=>({...period}));
+  if (!shared?.enabled) {
+    try {
+      localStorage.setItem(inspectionStorageKey(team),JSON.stringify(periods));
+      inspectionSaveStatus.textContent = '날짜 저장 완료';
+    } catch (_) {
+      inspectionSaveStatus.textContent = '날짜를 저장하지 못했습니다. 브라우저 저장소를 확인해 주세요.';
+    }
+    return;
+  }
+  inspectionSaveStatus.textContent = '날짜 저장 중…';
+  const save = (inspectionDateSaves.get(team) ?? Promise.resolve()).then(async () => {
+    const changes = {...unsavedInspectionDates.get(team)};
+    changes[index] = {...changes[index],...dates};
+    unsavedInspectionDates.set(team,changes);
+    try {
+      await shared.saveInspectionPeriods(team,periods,changes);
+      unsavedInspectionDates.delete(team);
+      if (inspectionDateSaves.get(team)===save && team===activeTeam) {
+        inspectionSaveStatus.textContent = '날짜 저장 완료';
+      }
+    } catch (error) {
+      if (inspectionDateSaves.get(team)===save && team===activeTeam) {
+        inspectionSaveStatus.textContent = friendlyError(error,'날짜를 저장하지 못했습니다. 다시 변경해 주세요.');
+      }
+    } finally {
+      if (inspectionDateSaves.get(team)===save) inspectionDateSaves.delete(team);
+    }
+  });
+  inspectionDateSaves.set(team,save);
+}
 const enabledInspections = new Set();
 const inspectionKey = (i,j) => `inspection:${i}:${j}`;
 const inspectionGroupTemplate = document.querySelector('#inspection-group-template');
@@ -370,14 +419,10 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
   const resetDates = group.querySelector('.inspection-reset-dates');
   resetDates.addEventListener('click', () => {
     if (busy || cloudWorking) return;
-    const previous = inspectionPeriods[i];
     inspectionPeriods[i] = {start:'',end:''};
-    if (i in inspectionSelections && !applyInspectionSelection(inspectionSelections)) {
-      inspectionPeriods[i] = previous;
-      return;
-    }
-    if (checkbox.checked) restorePausedInspection(i);
-    dirty = true;
+    saveInspectionDates(i,{start:'',end:''});
+    if (i in inspectionSelections) applyInspectionSelection(inspectionSelections);
+    else if (checkbox.checked) restorePausedInspection(i);
     renderInspections();
     (checkbox.checked ? dates[0] : checkbox).focus({preventScroll:true});
   });
@@ -399,6 +444,7 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
   dates.forEach(input => input.addEventListener('change', () => {
     if (copyButton.dataset.copying) return;
     inspectionPeriods[i][input.dataset.period] = input.value;
+    saveInspectionDates(i,{[input.dataset.period]:input.value});
     if (inspectionDaysLeft(i) >= 0) {
       if (i in inspectionSelections) applyInspectionSelection(inspectionSelections);
       else restorePausedInspection(i);
@@ -513,6 +559,7 @@ function applyInspectionSelection(selections) {
     return true;
   } catch(error) { inspectionStatus.textContent = error.message; return false; }
 }
+if (!shared?.enabled) loadLocalInspectionPeriods();
 renderInspections();
 setInterval(() => {
   if (!busy && !cloudWorking && inspectionToday() !== renderedInspectionDate) renderInspections();
@@ -720,8 +767,7 @@ function validState(state) {
       state.enabledInspections.every(i=>Number.isInteger(i) && INSPECTIONS[i]))) &&
     validSelections(state.inspectionSelections) && validSelections(state.appliedInspections) &&
     (state.pausedInspectionSelections===undefined || validSelections(state.pausedInspectionSelections)) &&
-    Array.isArray(state.inspectionPeriods) && state.inspectionPeriods.length===INSPECTIONS.length &&
-    state.inspectionPeriods.every(period=>period && ['start','end'].every(key=>typeof period[key]==='string' && (!period[key] || /^\d{4}-\d{2}-\d{2}$/.test(period[key])))) &&
+    validInspectionPeriods(state.inspectionPeriods) &&
     Array.isArray(state.miscSelections) && state.miscSelections.every(i=>Number.isInteger(i) && MISC_TASKS[i]) &&
     typeof state.insertedInspection==='string' && typeof state.insertedMisc==='string' && (state.insertedOffice===undefined || typeof state.insertedOffice==='string');
 }
@@ -740,7 +786,7 @@ function applyCatalog(data) {
   buildMisc(); render(); renderInspections();
   document.dispatchEvent(new CustomEvent('jjya:catalog-updated'));
 }
-function restoreLog(log) {
+function restoreLog(log, savedPeriods) {
   const state=log.state;
   if (!validState(state) || (log.team && log.team!==activeTeam) || (state.team && state.team!==activeTeam)) throw new Error('INVALID_STATE');
   category.value=state.category;
@@ -751,9 +797,13 @@ function restoreLog(log) {
   pending={...state.pending,riskText:state.pending.riskText || (previousRiskLine ? previousRiskLine.slice('* 위험예지훈련 실시('.length,-1) : DATA.find(item=>item[0]===state.pending.id)[2]),countedInspections:new Set()};
   inspectionSelections={...state.inspectionSelections};appliedInspections={...state.appliedInspections};
   pausedInspectionSelections={...state.pausedInspectionSelections};
-  state.inspectionPeriods.forEach((period,i)=>inspectionPeriods[i]={...period});
+  (savedPeriods ?? state.inspectionPeriods).forEach((period,i)=>inspectionPeriods[i]={...period});
   miscSelections=new Set(state.miscSelections);insertedInspection=state.insertedInspection;insertedMisc=state.insertedMisc;insertedOffice=state.insertedOffice || '';
   activeLogId=log.id;activeLogVersion=log.version;output.value=log.body;dirty=false;
+  if (savedPeriods && Object.keys(inspectionSelections).some(i=>
+    ['start','end'].some(key=>savedPeriods[i][key]!==state.inspectionPeriods[i][key]))) {
+    applyInspectionSelection(inspectionSelections);
+  }
   render();renderInspections();renderMisc();copyButton.disabled=false;status.textContent='';
   setLastCopied(log.updated_at);
 }
@@ -772,16 +822,28 @@ function updateTeamTabs() {
 function resetTeamSelection() {
   clearRiskSelection();enabledInspections.clear();inspectionSelections={};appliedInspections={};pausedInspectionSelections={};miscSelections=new Set();insertedMisc='';insertedOffice='';insertedInspection='';
   inspectionPeriods.forEach((_,i)=>inspectionPeriods[i]={start:'',end:''});
+  inspectionSaveStatus.textContent = '';
   activeLogId=crypto.randomUUID();activeLogVersion=0;dirty=false;setLastCopied(null);renderInspections();renderMisc();
 }
 async function loadTeam(team) {
-  const snapshot=await shared.snapshot(team);
+  await inspectionDateSaves.get(team);
+  const [snapshot,dateSettings] = await Promise.all([
+    shared.snapshot(team),
+    shared.readInspectionPeriods(team)
+  ]);
   const copied=snapshot.copied;
+  const draft=teamDrafts.get(team);
+  const pendingDates = unsavedInspectionDates.get(team);
+  const previousPeriods = draft?.state.inspectionPeriods ?? copied?.state?.inspectionPeriods;
+  const savedPeriods = validInspectionPeriods(dateSettings?.periods) ? dateSettings.periods :
+    pendingDates ? (validInspectionPeriods(previousPeriods) ? previousPeriods : INSPECTIONS.map(()=>({start:'',end:''}))) : null;
+  const periods = savedPeriods?.map((period,i)=>({...period,...pendingDates?.[i]}));
   applyCatalog(snapshot.catalog.data);
   activeTeam=team;counts=snapshot.counts;countEditOrders.clear();resetTeamSelection();
-  const draft=teamDrafts.get(team);
-  if(draft){restoreLog(draft);dirty=true;setLastCopied(copied?.updated_at);}
-  else if(copied)restoreLog(copied);
+  if(draft){restoreLog(draft,periods);dirty=true;setLastCopied(copied?.updated_at);}
+  else if(copied)restoreLog(copied,periods);
+  else periods?.forEach((period,i)=>inspectionPeriods[i]={...period});
+  if(pendingDates) inspectionSaveStatus.textContent = '저장되지 않은 날짜가 있습니다. 날짜를 다시 변경해 주세요.';
   render();renderInspections();
   try{localStorage.setItem('jjya.last-team',team);}catch(_){}
   cloudMessage(shared.teamsReady ? '' : '조별 집계 설정 SQL 적용 전입니다. 기존 기록은 갑조로 표시합니다.');
@@ -796,7 +858,7 @@ document.querySelectorAll('[data-team]').forEach(button=>button.addEventListener
     else teamDrafts.delete(activeTeam);
     cloudAction(async()=>loadTeam(team));
   } else {
-    activeTeam=team;resetTeamSelection();
+    activeTeam=team;resetTeamSelection();loadLocalInspectionPeriods();
     try{counts=JSON.parse(localStorage.getItem(countsStorageKey())||'{}');localStorage.setItem('jjya.last-team',team);}catch(_){counts={};}
     render();renderInspections();updateTeamTabs();
   }
@@ -939,9 +1001,9 @@ document.querySelector('#extra-edit-form').addEventListener('submit',async event
   finally{extraSaving=false;controls.forEach(control=>control.disabled=false);}
 });
 window.getTbmRiskCatalog = () => DATA.map(item=>({id:item[0],category:item[1],risk:item[2],rules:item[3]}));
-workspace.addEventListener('input',()=>{if(shared?.enabled)dirty=true;});
+workspace.addEventListener('input',event=>{if(shared?.enabled&&!event.target.matches('#inspections input[type=date]'))dirty=true;});
 workspace.addEventListener('click',event=>{if(shared?.enabled&&event.target.closest('.item,.remove-selection,#misc-items button'))dirty=true;});
-window.addEventListener('beforeunload',event=>{if(shared?.enabled&&dirty){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(shared?.enabled&&(dirty||inspectionDateSaves.size||unsavedInspectionDates.size)){event.preventDefault();event.returnValue='';}});
 if(shared?.enabled){
   workspace.disabled=true;
   cloudAction(async()=>{await connect(await shared.start());});
