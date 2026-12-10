@@ -68,7 +68,7 @@
   let catalogFetchedAt = 0;
   // Reuse the original 갑조 settings record as the common schedule without creating copy events.
   const addedContentId = '6aa70290-8e1b-48d9-9d96-41b904b2c837';
-  const emptyAddedContent = () => ({training:[],groups:[],details:{},misc:[]});
+  const emptyAddedContent = () => ({training:[],groups:[],details:{},misc:[],deleted:[]});
   async function readAddedContent() {
     const [record] = await db(`work_logs?select=version,state&id=eq.${addedContentId}`);
     if (!record) return {version:0,data:emptyAddedContent()};
@@ -149,11 +149,18 @@
       const office = ['서무업무','* 분소행정업무처리'];
       const inspections = [...base.inspections,...added.groups].map(([name,period,items],i)=>
         [name,period,[...items,...(added.details[i] ?? [])]]);
-      return {base,data:{
+      return {base,deleted:added.deleted ?? [],data:{
         training:[...base.training,...added.training],
         inspections,
         misc:[...base.misc,...(base.misc.length===6 && added.misc.length ? [office] : []),...added.misc]
       }};
+    },
+    async deleteCatalogContent(key) {
+      if (!/^(?:(training|group|misc):\d+|inspection:\d+:\d+)$/.test(key)) throw new Error('INVALID_CATALOG');
+      return changeAddedContent(this,data=>{
+        const deleted = data.deleted ??= [];
+        if (!deleted.includes(key)) deleted.push(key);
+      });
     },
     async addCatalogContent(kind, {group,title,detail,categories}) {
       const {data:base} = await this.readCatalog({force:true});

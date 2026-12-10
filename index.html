@@ -17,6 +17,7 @@ input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min
 #inspection-options{display:grid;gap:6px}
 #inspection-save-status{margin:8px 0 0;font-size:12px;color:#526779}
 .inspection-option{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:8px;padding:7px 8px;border:1px solid #e0e6eb;border-radius:8px}
+.inspection-option[hidden]{display:none}
 .inspection-option.is-active{border-color:#8cbba7;background:#f2f8f5}
 .inspection-choice{display:flex;align-items:center;gap:7px;min-height:34px;color:#435c6e;font-size:12px;font-weight:600;line-height:1.45}
 .inspection-deadline{flex:none;padding:2px 5px;border-radius:5px;background:#edf7f2;color:#176654;font-size:10px;white-space:nowrap}
@@ -66,7 +67,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .catalog-sidebar{min-width:0}
 .catalog-sidebar select[size]{height:auto;padding:4px}
 .catalog-sidebar select[size] option{padding:7px 5px}
-#catalog-editor .field[hidden],#add-inspection-group[hidden]{display:none}
+#catalog-editor [hidden]{display:none}.catalog-add-actions .delete-catalog-entry,.editor-actions .delete-catalog-entry{color:#a33b31;border-color:#e7c0b8;background:#fff}
 #catalog-editor input{width:100%;min-height:36px;padding:6px 9px;border:1px solid #d5dfe6;border-radius:7px;background:white;color:#263e50}
 @media(max-width:640px){.catalog-layout{grid-template-columns:1fr;gap:0}.catalog-sidebar select[size]{height:116px}}
 .app-header{display:flex;align-items:center;margin-bottom:22px}.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.generator-tabs{margin:0;max-width:100%}.generator-tabs button{min-width:0;font-size:14px;padding:10px 16px}.document-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:13px}.document-toolbar label{display:flex;gap:8px;align-items:center}.document-toolbar select{width:85px}#tbm-download{border:0;border-radius:7px;padding:10px 18px;background:#176654;color:#fff;font-weight:600}#tbm-status{font-size:12px;color:#607588}.tbm-document-viewport{width:100%;overflow:auto;border:1px solid #d8e0e6;border-radius:10px;background:#e7ecf0;padding:24px;box-sizing:border-box}#tbm-paper-stage{width:794px;margin:0 auto;position:relative}.tbm-paper{width:794px;min-height:1123px;padding:72px 56px 52px;background:#fff;box-shadow:0 2px 12px #21364915;color:#000;font-family:"함초롬바탕","바탕",Batang,serif;font-size:14px;line-height:1.45;box-sizing:border-box}.tbm-paper h2{font-family:"맑은 고딕",sans-serif;display:block;text-align:center;font-size:28px;font-weight:800;letter-spacing:-1px;margin:0 0 12px}.tbm-document-table{width:640.5px;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:1.45}.tbm-document-table td{position:relative;width:auto!important;max-width:none!important;min-width:0!important;border:1px solid #202020;padding:3px 5px;vertical-align:middle;text-align:left!important;white-space:normal!important;color:#000;font-size:inherit;overflow-wrap:anywhere}.tbm-document-table td.document-label{text-align:center!important;font-weight:600;white-space:pre-line!important}.tbm-document-table td.document-top-cell{border:0;padding:2px 0;font-size:14px}.tbm-document-table td.document-approval{border:1px solid #202020;text-align:center!important;white-space:pre-line!important;padding:2px;font-size:12px}.tbm-document-table td.document-spacer{height:3px;padding:0;border:0}.tbm-document-table td#tbm-cell-6{vertical-align:middle;color:#1759ac;font-size:13px;padding:3px 5px}.tbm-document-table input:not([type=checkbox]):not([type=hidden]),.tbm-document-table select,.tbm-document-table textarea{font-family:inherit;font-size:inherit;color:#1759ac;background:#f8fbff;border:0;border-bottom:1px dotted #a7bdd5;border-radius:0;padding:1px 2px;min-width:0;max-width:100%;height:22px;line-height:1.35;box-shadow:none}.tbm-document-table td>input:not([type=checkbox]){width:100%}.tbm-document-table textarea{display:block;width:100%;min-height:38px;height:40px;resize:vertical;margin:0}.tbm-document-table input[type=checkbox]{width:12px;height:12px;margin:0;accent-color:#1759ac;vertical-align:middle}.tbm-document-table input:focus,.tbm-document-table select:focus,.tbm-document-table textarea:focus{outline:2px solid #74b9a0;outline-offset:1px;background:#f1fbf6}.document-line{display:flex;gap:4px;align-items:center;min-height:24px;margin:0;white-space:nowrap}.document-line>input{flex:1;width:10px}.document-line>input[type=date]{flex:0 0 135px}.document-line>input[type=time]{flex:0 0 98px}#tbm-cell-0 .document-line{gap:2px;font-size:12px}#tbm-cell-0 input[type=date]{flex-basis:118px}#tbm-cell-0 input[type=time]{flex-basis:72px}#tbm-weekday{font-size:12px}.document-work-title{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-bottom:3px}#tbm-shift{width:48px}#tbm-work-preset{width:185px}#tbm-work-title{width:200px}#tbm-plan-people{font-size:13px}.document-methods{display:grid;grid-template-columns:72px minmax(0,1fr);gap:5px}.document-methods label{display:block;min-height:21px}.document-methods details{font-size:11px;color:#6c8295}.document-methods summary{cursor:pointer}.document-methods textarea{width:100%}#tbm-plan-risk-summary{white-space:pre-wrap;padding-left:23px;line-height:1.45}.document-education{display:flex;gap:4px;align-items:center;padding-left:23px}.document-education select{max-width:230px}.document-education input{width:170px}.document-risk-picker{display:inline-block;position:relative;margin-left:10px;font-size:11px;font-weight:400;vertical-align:middle}.document-risk-picker>summary{cursor:pointer;display:inline-block;padding:1px 6px;border:1px solid #aac5b7;border-radius:4px;color:#176654;background:#f4fbf7}.document-risk-menu{position:absolute;top:100%;left:0;width:480px;max-width:calc(100vw - 64px);z-index:20;padding:12px;background:#fff;border:1px solid #aac5b7;border-radius:8px;box-shadow:0 6px 22px #21364925;font-family:system-ui,sans-serif;text-align:left;font-size:12px}.document-risk-menu>label{display:flex;align-items:center;gap:8px;margin-bottom:8px}.document-risk-menu select{min-width:130px}#tbm-risk-list{max-height:250px;overflow:auto}.tbm-risk-option{display:flex;gap:8px;align-items:baseline;padding:8px 3px;border-bottom:1px solid #edf0f3;cursor:pointer;font-size:12px;font-weight:400}.document-risk-row{display:flex;gap:3px;align-items:flex-start;margin:3px 0}.document-risk-row>span{padding-top:3px;font-size:13px}.document-risk-row textarea{flex:1;font-size:13px}.document-remove{border:0;background:transparent;color:#8a9ba5;font-size:17px;padding:0;width:15px;line-height:20px}.document-outcome{display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;font-family:system-ui,sans-serif;font-size:10px}.document-outcome label{display:inline-flex;align-items:center;gap:2px}.document-outcome input[type=hidden]{display:none}#tbm-cell-33{font-size:11px}#tbm-cell-26,#tbm-cell-29{font-size:12px}#tbm-cell-1{writing-mode:vertical-rl;letter-spacing:8px}#tbm-cell-31 input,#tbm-cell-30 input,#tbm-cell-35 input,#tbm-cell-36 input,#tbm-cell-37 input,#tbm-cell-38 input{text-align:center}#tbm-legal{font-size:10px;line-height:1.35;margin-top:6px}#tbm-legal p{margin:0}@media(max-width:600px){.generator-tabs{width:100%}.generator-tabs button{font-size:12px;padding:10px 8px;flex:1}.tbm-document-viewport{padding:12px}.document-toolbar{gap:10px}.document-toolbar #tbm-status{flex-basis:100%}}
@@ -113,7 +114,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .tbm-activity-list input{flex:0 0 auto;margin-top:2px!important}
 </style>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=catalog-editor"></script>
+<script src="cloud.js?v=catalog-delete"></script>
 <script src="hwpx.js?v=20261121-download-label" defer></script>
 <script src="assets/tbm-layout.js?v=20261121-download-label" defer></script>
 <script src="tbm.js?v=save-picker" defer></script>
@@ -201,27 +202,28 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
   <button type="button" id="add-training" class="content-edit-button">+ 훈련 항목</button>
 </div>
 <div>
-  <label class="field" id="training-category-field" hidden><span>대제목 / 분류</span><input id="training-edit-category" list="training-categories" maxlength="80"><datalist id="training-categories"></datalist></label>
+  <label class="field" id="training-category-field" hidden><span>분류</span><select id="training-edit-category"></select></label>
+  <label class="field" id="training-new-category-field" hidden><span>새 분류 이름</span><input id="training-new-category" maxlength="80"></label>
   <label class="field" for="training-edit-risk"><span>위험예지훈련 내용</span><textarea id="training-edit-risk" required maxlength="5000"></textarea></label>
   <label class="field" for="training-edit-rules"><span>작업 전 안전수칙</span><textarea id="training-edit-rules" required maxlength="10000"></textarea></label>
   <p class="editor-status" id="training-edit-status" role="status" aria-live="polite"></p>
-  <div class="editor-actions"><button type="submit" id="save-training">저장</button></div>
+  <div class="editor-actions"><button type="button" id="delete-training" class="delete-catalog-entry">항목 삭제</button><button type="submit" id="save-training">저장</button></div>
 </div>
 </form>
 </section>
 <section id="extra-content-editor" hidden>
 <form id="extra-edit-form" class="catalog-layout">
 <div class="catalog-sidebar">
-  <label class="field" id="extra-group-field" for="extra-edit-group"><span>대제목 / 점검 종류</span><select id="extra-edit-group"></select></label>
+  <label class="field" id="extra-group-field" for="extra-edit-group"><span>점검 종류</span><select id="extra-edit-group"></select></label>
   <label class="field" for="extra-edit-item"><span>항목 목록</span><select id="extra-edit-item" size="8"></select></label>
-  <div class="catalog-add-actions"><button type="button" id="add-extra-item" class="content-edit-button">+ 항목</button><button type="button" id="add-inspection-group" class="content-edit-button">+ 대제목</button></div>
+  <div class="catalog-add-actions"><button type="button" id="add-extra-item" class="content-edit-button">+ 항목</button><button type="button" id="add-inspection-group" class="content-edit-button">+ 점검 종류</button><button type="button" id="delete-inspection-group" class="content-edit-button delete-catalog-entry">점검 종류 삭제</button></div>
 </div>
 <div>
-  <label class="field" id="extra-title-field" hidden><span>대제목</span><input id="extra-edit-title" maxlength="100"></label>
+  <label class="field" id="extra-title-field" hidden><span>점검 종류 이름</span><input id="extra-edit-title" maxlength="100"></label>
   <label class="field" for="extra-edit-content"><span id="extra-content-label">점검 내용</span><textarea id="extra-edit-content" required maxlength="5000"></textarea></label>
   <label class="field" id="extra-log-field" for="extra-edit-log"><span>업무일지 내용</span><textarea id="extra-edit-log" maxlength="10000"></textarea></label>
   <p class="editor-status" id="extra-edit-status" role="status" aria-live="polite"></p>
-  <div class="editor-actions"><button type="submit" id="save-extra-content">저장</button></div>
+  <div class="editor-actions"><button type="button" id="delete-extra-item" class="delete-catalog-entry">항목 삭제</button><button type="submit" id="save-extra-content">저장</button></div>
 </div>
 </form>
 </section>
@@ -245,6 +247,8 @@ const status = document.querySelector('#status');
 const notice = document.querySelector('#notice');
 let counts = {}, pending = null, busy = false;
 const shared = window.SharedStore;
+const deletedCatalog = new Set();
+const catalogItemKey = (kind,item,group) => kind==='inspection' ? `inspection:${group}:${item}` : `${kind}:${item}`;
 let activeLogId = crypto.randomUUID(), activeLogVersion = 0, dirty = false, cloudWorking = false;
 function warn(message) { notice.hidden = false; notice.textContent = message; }
 try {
@@ -307,7 +311,7 @@ countEditToggle.addEventListener('click',()=>{
 });
 function render() {
   items.replaceChildren();
-  DATA.filter(item => category.value === '전체' || item[1].split(',').includes(category.value)).sort(countComparator(`risk:${category.value}`,item=>item[0],item=>usage(category.value,item[0]))).forEach(item => {
+  DATA.filter(item => !deletedCatalog.has(catalogItemKey('training',item[0])) && (category.value === '전체' || item[1].split(',').includes(category.value))).sort(countComparator(`risk:${category.value}`,item=>item[0],item=>usage(category.value,item[0]))).forEach(item => {
     const row = document.createElement('tr');
     if (pending && pending.id === item[0] && pending.category === category.value) row.className = 'selected';
     const group = document.createElement('td'); group.textContent = item[1];
@@ -390,17 +394,20 @@ function inspectionDaysLeft(i,today = inspectionToday()) {
 function syncInspectionSelections(today, refreshText) {
   enabledInspections.clear();
   inspectionPeriods.forEach(({start,end},i)=>{
-    if (start && end && start<=today && today<=end) enabledInspections.add(i);
+    if (!deletedCatalog.has(catalogItemKey('group',i)) && start && end && start<=today && today<=end) enabledInspections.add(i);
   });
   const next = {...inspectionSelections};
   const paused = {...pausedInspectionSelections};
   let changed = false;
   inspectionPeriods.forEach((_,i)=>{
-    if (!enabledInspections.has(i) && i in next) {
+    if (i in next && deletedCatalog.has(catalogItemKey('inspection',next[i],i))) {
+      delete next[i];
+      changed = true;
+    } else if (!enabledInspections.has(i) && i in next) {
       paused[i] = next[i];
       delete next[i];
       changed = true;
-    } else if (enabledInspections.has(i) && i in paused) {
+    } else if (enabledInspections.has(i) && i in paused && !deletedCatalog.has(catalogItemKey('inspection',paused[i],i))) {
       next[i] = paused[i];
       delete paused[i];
       changed = true;
@@ -482,6 +489,7 @@ function renderInspections(refreshText = false) {
     deadline.textContent = days === null ? '' : days === 0 ? 'D-Day' : days < 0 ? `D+${-days}` : `D-${days}`;
     deadline.title = days < 0 ? '종료일이 지난 점검입니다.' : '종료일까지 남은 날짜';
     group.setAttribute('aria-describedby',days === null ? periodStatus.id : `${periodStatus.id} ${deadline.id}`);
+    group.hidden = deletedCatalog.has(catalogItemKey('group',i));
     panel.hidden = !active;
     resetDates.disabled = busy || !(inspectionPeriods[i].start || inspectionPeriods[i].end);
     resetDates.setAttribute('aria-label', `${name} 날짜 초기화`);
@@ -496,7 +504,7 @@ function renderInspections(refreshText = false) {
     removeSelection.setAttribute('aria-label', `${name} 항목 선택 해제`);
     body.replaceChildren();
     if (!active) return;
-    entries.map((text,j) => ({text,j})).sort(countComparator(`inspection:${i}`,item=>item.j,item=>counts[inspectionKey(i,item.j)]||0)).forEach(({text,j}) => {
+    entries.map((text,j) => ({text,j})).filter(({j})=>!deletedCatalog.has(catalogItemKey('inspection',j,i))).sort(countComparator(`inspection:${i}`,item=>item.j,item=>counts[inspectionKey(i,item.j)]||0)).forEach(({text,j}) => {
       const row = document.createElement('tr');
       if (inspectionSelections[i] === j) row.className = 'selected';
       const number = document.createElement('td'); number.textContent = j+1;
@@ -571,7 +579,7 @@ const MISC_TASKS = [
 ];
 const OFFICE_TASK_INDEX = 6;
 const DEFAULT_OFFICE_TASK = ['서무업무', '* 분소행정업무처리'];
-const miscDisplayOrder = () => [OFFICE_TASK_INDEX, ...MISC_TASKS.map((_,i) => i).filter(i => i !== OFFICE_TASK_INDEX)];
+const miscDisplayOrder = () => [OFFICE_TASK_INDEX, ...MISC_TASKS.map((_,i) => i).filter(i => i !== OFFICE_TASK_INDEX)].filter(i=>!deletedCatalog.has(catalogItemKey('misc',i)));
 let miscSelections = new Set(), insertedMisc = '', insertedOffice = '';
 const miscStatus = document.querySelector('#misc-status');
 function miscText(selection = miscSelections) {
@@ -638,6 +646,7 @@ function generate(item) {
   if (copyButton.dataset.copying) return;
   let inspection;
   try { inspection = inspectionText(); } catch(error) { inspectionStatus.textContent = error.message; return; }
+  miscSelections = new Set([...miscSelections].filter(i=>!deletedCatalog.has(catalogItemKey('misc',i))));
   activeLogId = crypto.randomUUID(); activeLogVersion = 0;
   insertedMisc = miscText();
   insertedOffice = miscSelections.has(OFFICE_TASK_INDEX) ? MISC_TASKS[OFFICE_TASK_INDEX][1] + '\n' : '';
@@ -771,8 +780,10 @@ function validateCatalog(data) {
   if (!data.inspections.every(group=>Array.isArray(group)&&group.length===3&&typeof group[0]==='string'&&group[0].trim()&&typeof group[1]==='string'&&Array.isArray(group[2])&&group[2].every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
   if (data.training.length<23 || data.inspections.length<6 || data.misc.length<6 || !data.misc.every(item=>Array.isArray(item)&&item.length===2&&item.every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
 }
-function applyCatalog(data) {
+function applyCatalog(data,deleted = []) {
   validateCatalog(data);
+  deletedCatalog.clear();
+  deleted.forEach(key=>deletedCatalog.add(key));
   if(pending&&!pending.riskText) pending.riskText=DATA.find(item=>item[0]===pending.id)?.[2];
   DATA.splice(0,DATA.length,...data.training);
   const selectedCategory = category.value;
@@ -837,7 +848,7 @@ async function loadTeam(team) {
   const savedPeriods = validInspectionPeriods(dateSettings?.periods) ? dateSettings.periods : legacy?.inspectionPeriods;
   const periods = snapshot.catalog.data.inspections.map((_,i)=>
     ({start:'',end:'',...(validInspectionPeriods(savedPeriods) ? savedPeriods[i] : null),...unsavedInspectionSettings[i]?.dates}));
-  applyCatalog(snapshot.catalog.data);
+  applyCatalog(snapshot.catalog.data,snapshot.catalog.deleted);
   activeTeam=team;counts=snapshot.counts;countEditOrders.clear();resetTeamSelection();
   if(draft){restoreLog(draft,periods);dirty=true;setLastCopied(copied?.updated_at);}
   else if(copied)restoreLog(copied,periods);
@@ -872,6 +883,12 @@ const trainingEditRules = document.querySelector('#training-edit-rules');
 const trainingEditStatus = document.querySelector('#training-edit-status');
 const trainingCategoryField = document.querySelector('#training-category-field');
 const trainingCategory = document.querySelector('#training-edit-category');
+const trainingNewCategory = document.querySelector('#training-new-category');
+const trainingNewCategoryField = document.querySelector('#training-new-category-field');
+const deleteTraining = document.querySelector('#delete-training');
+const deleteExtraItem = document.querySelector('#delete-extra-item');
+const deleteInspectionGroup = document.querySelector('#delete-inspection-group');
+const addExtraItem = document.querySelector('#add-extra-item');
 const extraEditor = document.querySelector('#extra-content-editor');
 const extraGroup = document.querySelector('#extra-edit-group');
 const extraItem = document.querySelector('#extra-edit-item');
@@ -882,6 +899,12 @@ const extraLog = document.querySelector('#extra-edit-log');
 const extraStatus = document.querySelector('#extra-edit-status');
 let editorKind = 'training', editorCatalog, editorSaving = false;
 const editorDrafts = new Map();
+const editorDeleted = (kind,item,group) => (editorCatalog.deleted ?? []).includes(catalogItemKey(kind,item,group));
+function updateNewCategoryField() {
+  const addingCategory = !trainingCategoryField.hidden && trainingCategory.value==='__new__';
+  trainingNewCategoryField.hidden = !addingCategory;
+  trainingNewCategory.required = addingCategory;
+}
 const extraKey = () => `${editorKind}:${extraGroup.value}:${extraItem.value}`;
 
 function showTrainingFields() {
@@ -890,13 +913,17 @@ function showTrainingFields() {
   const draft = editorDrafts.get(`training:${id}`);
   trainingCategoryField.hidden = Boolean(original);
   trainingCategory.required = !original;
-  trainingCategory.value = draft?.category ?? (category.value==='전체' ? '' : category.value);
+  trainingCategory.value = draft?.category ?? (category.value==='전체' ? '일상' : category.value);
+  if (!trainingCategory.value) trainingCategory.selectedIndex = 0;
+  trainingNewCategory.value = draft?.newCategory ?? '';
+  updateNewCategoryField();
+  deleteTraining.hidden = !original;
   trainingEditRisk.value = draft?.title ?? original?.[2] ?? '';
   trainingEditRules.value = draft?.detail ?? original?.[3] ?? '';
   trainingEditStatus.textContent = '';
 }
 function showExtraFields() {
-  const index = Number(extraItem.value), group = Number(extraGroup.value);
+  const index = extraItem.value ? Number(extraItem.value) : null, group = Number(extraGroup.value);
   const draft = editorDrafts.get(extraKey());
   const isMisc = editorKind==='misc';
   const newHeading = index===-2;
@@ -906,16 +933,19 @@ function showExtraFields() {
   extraTitle.value = draft?.title ?? '';
   extraContent.value = draft?.content ?? (isMisc ? miscItem?.[0] : editorCatalog.data.inspections[group]?.[2][index]) ?? '';
   extraLog.value = draft?.log ?? (isMisc ? miscItem?.[1] : '') ?? '';
+  deleteExtraItem.hidden = index===null || index<0;
+  deleteInspectionGroup.hidden = isMisc || !extraGroup.value;
+  addExtraItem.hidden = !isMisc && !extraGroup.value;
   extraStatus.textContent = '';
 }
 function populateExtraItems(preferred) {
   extraItem.replaceChildren();
   if (editorKind==='inspection') {
     const entries = editorCatalog.data.inspections[Number(extraGroup.value)]?.[2] ?? [];
-    entries.forEach((text,i)=>extraItem.append(new Option(`${i+1}. ${text}`,i)));
+    entries.forEach((text,i)=>{if(!editorDeleted('inspection',i,Number(extraGroup.value))) extraItem.append(new Option(`${i+1}. ${text}`,i));});
   } else {
     const indices = editorCatalog.data.misc.map((_,i)=>i);
-    const order = [OFFICE_TASK_INDEX,...indices.filter(i=>i!==OFFICE_TASK_INDEX)];
+    const order = [OFFICE_TASK_INDEX,...indices.filter(i=>i!==OFFICE_TASK_INDEX)].filter(i=>!editorDeleted('misc',i));
     order.forEach((i,pos)=>extraItem.append(new Option(`${pos+1}. ${editorCatalog.data.misc[i]?.[0] ?? DEFAULT_OFFICE_TASK[0]}`,i)));
   }
   extraItem.selectedIndex = 0;
@@ -928,11 +958,11 @@ function showEditorKind(kind, preferred = {}) {
   extraEditor.hidden = kind==='training';
   editorTabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.editorKind===kind)));
   if (kind==='training') {
-    trainingEditSelect.replaceChildren(...editorCatalog.data.training.map(([id,group,title])=>new Option(`${id}. ${title} (${group})`,id)));
+    trainingEditSelect.replaceChildren(...editorCatalog.data.training.filter(([id])=>!editorDeleted('training',id)).map(([id,group,title])=>new Option(`${id}. ${title} (${group})`,id)));
     trainingEditSelect.selectedIndex = 0;
     const id = preferred.item ?? pending?.id ?? DATA.find(item=>category.value==='전체'||item[1].split(',').includes(category.value))?.[0];
-    if (id) trainingEditSelect.value=id;
-    document.querySelector('#training-categories').replaceChildren(...[...category.options].filter(option=>option.value!=='전체').map(option=>new Option(option.value)));
+    if ([...trainingEditSelect.options].some(option=>option.value===String(id))) trainingEditSelect.value=id;
+    trainingCategory.replaceChildren(...[...category.options].filter(option=>option.value!=='전체').map(option=>new Option(option.value)),new Option('새 분류 추가…','__new__'));
     showTrainingFields();
     return;
   }
@@ -941,9 +971,10 @@ function showEditorKind(kind, preferred = {}) {
   document.querySelector('#add-inspection-group').hidden = isMisc;
   document.querySelector('#extra-log-field').hidden = !isMisc;
   extraLog.required = isMisc;
-  document.querySelector('#extra-content-label').textContent = isMisc ? '대제목 / 업무 이름' : '세부 점검 내용';
-  extraGroup.replaceChildren(...editorCatalog.data.inspections.map(([title],i)=>new Option(title,i)));
-  extraGroup.value = preferred.group ?? enabledInspections.values().next().value ?? 0;
+  document.querySelector('#extra-content-label').textContent = isMisc ? '업무 이름' : '세부 점검 내용';
+  extraGroup.replaceChildren(...editorCatalog.data.inspections.flatMap(([title],i)=>editorDeleted('group',i) ? [] : [new Option(title,i)]));
+  const preferredGroup = preferred.group ?? enabledInspections.values().next().value;
+  if ([...extraGroup.options].some(option=>option.value===String(preferredGroup))) extraGroup.value=preferredGroup;
   populateExtraItems(preferred.item ?? (isMisc ? [...miscSelections][0] : inspectionSelections[Number(extraGroup.value)]));
 }
 function selectNewEntry(select,value,text) {
@@ -966,8 +997,9 @@ catalogEditor.addEventListener('cancel',event=>{if(editorSaving)event.preventDef
 trainingEditSelect.addEventListener('change',showTrainingFields);
 extraGroup.addEventListener('change',()=>populateExtraItems());
 extraItem.addEventListener('change',showExtraFields);
-[trainingCategory,trainingEditRisk,trainingEditRules].forEach(input=>input.addEventListener('input',()=>{
-  editorDrafts.set(`training:${trainingEditSelect.value}`,{category:trainingCategory.value,title:trainingEditRisk.value,detail:trainingEditRules.value});
+trainingCategory.addEventListener('change',updateNewCategoryField);
+[trainingCategory,trainingNewCategory,trainingEditRisk,trainingEditRules].forEach(input=>input.addEventListener('input',()=>{
+  editorDrafts.set(`training:${trainingEditSelect.value}`,{category:trainingCategory.value,newCategory:trainingNewCategory.value,title:trainingEditRisk.value,detail:trainingEditRules.value});
 }));
 [extraTitle,extraContent,extraLog].forEach(input=>input.addEventListener('input',()=>{
   editorDrafts.set(extraKey(),{title:extraTitle.value,content:extraContent.value,log:extraLog.value});
@@ -983,11 +1015,11 @@ document.querySelector('#add-extra-item').addEventListener('click',()=>{
   extraContent.focus();
 });
 document.querySelector('#add-inspection-group').addEventListener('click',()=>{
-  selectNewEntry(extraItem,-2,'새 대제목과 첫 항목');
+  selectNewEntry(extraItem,-2,'새 점검 종류와 첫 항목');
   showExtraFields();
   extraTitle.focus();
 });
-async function saveEditorContent(status, draftKey, update) {
+async function saveEditorContent(status, draftKey, update, success = '세 조 공통으로 저장했습니다. 새로 생성하는 일지에 적용됩니다.') {
   if (editorSaving) return;
   editorSaving = true;
   const controls = [...catalogEditor.querySelectorAll('button,input,select,textarea')];
@@ -996,10 +1028,10 @@ async function saveEditorContent(status, draftKey, update) {
   try {
     const selection = await update();
     editorCatalog = await shared.readExpandedCatalog({force:true});
-    applyCatalog(editorCatalog.data);
+    applyCatalog(editorCatalog.data,editorCatalog.deleted);
     editorDrafts.delete(draftKey);
     showEditorKind(editorKind,selection);
-    status.textContent = '세 조 공통으로 저장했습니다. 새로 생성하는 일지에 적용됩니다.';
+    status.textContent = success;
   } catch(error) {
     status.textContent = friendlyError(error,'내용을 저장하지 못했습니다.');
   } finally {
@@ -1009,10 +1041,11 @@ async function saveEditorContent(status, draftKey, update) {
 }
 document.querySelector('#training-edit-form').addEventListener('submit',event=>{
   event.preventDefault();
+  if (!trainingEditSelect.value) return;
   const id = Number(trainingEditSelect.value);
   const title = trainingEditRisk.value.trim(), detail = trainingEditRules.value.trim();
-  const categories = trainingCategory.value.split(',').map(value=>value.trim()).filter(Boolean).join(',');
-  if(!title||!detail||(id===-1&&(!categories||categories.split(',').includes('전체')))){
+  const categories = trainingCategory.value==='__new__' ? trainingNewCategory.value.trim() : trainingCategory.value;
+  if(!title||!detail||(id===-1&&(!categories||categories.includes(',')||categories==='전체'))){
     trainingEditStatus.textContent='분류와 훈련 내용, 안전수칙을 확인해 주세요.';
     return;
   }
@@ -1029,11 +1062,12 @@ document.querySelector('#training-edit-form').addEventListener('submit',event=>{
 });
 document.querySelector('#extra-edit-form').addEventListener('submit',event=>{
   event.preventDefault();
+  if (!extraItem.value) return;
   const index = Number(extraItem.value), group = Number(extraGroup.value);
   const content = extraContent.value.trim(), log = extraLog.value.trim(), title = extraTitle.value.trim();
   const isMisc = editorKind==='misc';
   if(!content||(isMisc&&!log)||(index===-2&&!title)){
-    extraStatus.textContent='대제목과 세부 내용을 확인해 주세요.';
+    extraStatus.textContent='이름과 세부 내용을 확인해 주세요.';
     return;
   }
   saveEditorContent(extraStatus,extraKey(),async()=>{
@@ -1054,7 +1088,33 @@ document.querySelector('#extra-edit-form').addEventListener('submit',event=>{
     return {group,item:index};
   });
 });
-window.getTbmRiskCatalog = () => DATA.map(item=>({id:item[0],category:item[1],risk:item[2],rules:item[3]}));
+function deleteEditorEntry(kind,item,group,title,status) {
+  if (editorSaving || !title) return;
+  const message = kind==='group'
+    ? `“${title}” 점검 종류와 세부 항목을 삭제할까요?`
+    : `“${title}” 항목을 삭제할까요?`;
+  if (!confirm(message)) return;
+  saveEditorContent(status,null,async()=>{
+    await shared.deleteCatalogContent(catalogItemKey(kind,item,group));
+    return {group:kind==='group' ? undefined : group};
+  },'삭제했습니다.');
+}
+deleteTraining.addEventListener('click',()=>{
+  const id = Number(trainingEditSelect.value);
+  deleteEditorEntry('training',id,undefined,editorCatalog.data.training.find(item=>item[0]===id)?.[2],trainingEditStatus);
+});
+deleteExtraItem.addEventListener('click',()=>{
+  const index = Number(extraItem.value), group = Number(extraGroup.value);
+  const title = editorKind==='misc'
+    ? (editorCatalog.data.misc[index] ?? DEFAULT_OFFICE_TASK)[0]
+    : editorCatalog.data.inspections[group]?.[2][index];
+  deleteEditorEntry(editorKind,index,group,title,extraStatus);
+});
+deleteInspectionGroup.addEventListener('click',()=>{
+  const group = Number(extraGroup.value);
+  deleteEditorEntry('group',group,undefined,editorCatalog.data.inspections[group]?.[0],extraStatus);
+});
+window.getTbmRiskCatalog = () => DATA.filter(item=>!deletedCatalog.has(catalogItemKey('training',item[0]))).map(item=>({id:item[0],category:item[1],risk:item[2],rules:item[3]}));
 workspace.addEventListener('input',event=>{if(shared?.enabled&&!event.target.matches('#inspections input[type=date]'))dirty=true;});
 workspace.addEventListener('click',event=>{if(shared?.enabled&&event.target.closest('.item,.remove-selection,#misc-items button'))dirty=true;});
 window.addEventListener('beforeunload',event=>{if(shared?.enabled&&(dirty||inspectionDateSave||Object.keys(unsavedInspectionSettings).length)){event.preventDefault();event.returnValue='';}});

@@ -244,8 +244,11 @@ with sync_playwright() as p:
     first.locator('#copy').click();first.wait_for_function("!document.querySelector('#copy').disabled")
     assert '다른 사람이 먼저' in first.locator('#cloud-status').inner_text()
     assert first.locator('#last-copied').inner_text()==copied_date
-    first.on('dialog',lambda dialog:dialog.accept())
+    def accept_reload(dialog):
+        dialog.accept()
+    first.on('dialog',accept_reload)
     first.reload();first.wait_for_function("!document.querySelector('#workspace').disabled")
+    first.remove_listener('dialog',accept_reload)
     assert first.locator('#output').input_value()==copied_body
     # Changes made directly in the database are reflected on the next visit.
     catalog['training'][0][2]='DB에서 수정한 위험예지훈련'
@@ -471,7 +474,9 @@ with sync_playwright() as p:
     first.wait_for_function("document.querySelector('#extra-edit-status').textContent.includes('공통으로 저장')")
     first.locator('[data-editor-kind="training"]').click()
     first.locator('#add-training').click()
-    first.locator('#training-edit-category').fill('배수 작업')
+    assert first.locator('#training-edit-category option').all_inner_texts()==['일상','MCC','3개월','6개월','1년','수전선로','새 분류 추가…']
+    first.select_option('#training-edit-category','__new__')
+    first.locator('#training-new-category').fill('배수 작업')
     first.locator('#training-edit-risk').fill('미끄러짐 위험')
     first.locator('#training-edit-rules').fill('미끄럼 방지 안전화 착용')
     first.locator('#save-training').click()
@@ -493,6 +498,42 @@ with sync_playwright() as p:
     assert second.locator('#items .item').inner_text()=='미끄러짐 위험'
     assert second.locator('#inspection-panel-6 .item').all_inner_texts()==['배수로 덮개 상태 확인','집수정 이물질 확인']
     assert '신규 기타업무' in second.locator('#misc-items').inner_text()
+    before_delete = json.dumps(copy_snapshots,ensure_ascii=False,sort_keys=True)
+    counts_at_delete = json.dumps(team_counts,sort_keys=True)
+    select_editor(first,'inspection')
+    assert first.locator('#add-inspection-group').inner_text()=='+ 점검 종류'
+    first.select_option('#extra-edit-group','6')
+    first.select_option('#extra-edit-item','1')
+    first.once('dialog',lambda dialog:dialog.dismiss())
+    first.locator('#delete-extra-item').click()
+    assert first.locator('#extra-edit-item option[value="1"]').count()==1
+    first.once('dialog',lambda dialog:dialog.accept())
+    first.locator('#delete-extra-item').click()
+    first.wait_for_function("document.querySelector('#extra-edit-status').textContent==='삭제했습니다.'")
+    assert first.locator('#inspection-panel-6 .item').all_inner_texts()==['배수로 덮개 상태 확인']
+    first.once('dialog',lambda dialog:dialog.accept())
+    first.locator('#delete-inspection-group').click()
+    first.wait_for_function("document.querySelector('#extra-edit-status').textContent==='삭제했습니다.'")
+    assert not first.locator('[data-inspection-group="6"]').is_visible()
+    first.locator('[data-editor-kind="training"]').click()
+    first.select_option('#training-edit-item','1')
+    first.once('dialog',lambda dialog:dialog.accept())
+    first.locator('#delete-training').click()
+    first.wait_for_function("document.querySelector('#training-edit-status').textContent==='삭제했습니다.'")
+    first.locator('[data-editor-kind="misc"]').click()
+    first.select_option('#extra-edit-item','7')
+    first.once('dialog',lambda dialog:dialog.accept())
+    first.locator('#delete-extra-item').click()
+    first.wait_for_function("document.querySelector('#extra-edit-status').textContent==='삭제했습니다.'")
+    first.locator('#close-catalog-editor').click()
+    second.reload()
+    second.wait_for_function("!document.querySelector('#workspace').disabled")
+    second.select_option('#category','일상')
+    assert second.locator('#items [data-item-id="1"]').count()==0
+    assert not second.locator('[data-inspection-group="6"]').is_visible()
+    assert second.locator('#misc-select-7').count()==0
+    assert json.dumps(copy_snapshots,ensure_ascii=False,sort_keys=True)==before_delete
+    assert json.dumps(team_counts,sort_keys=True)==counts_at_delete
     assert not errors,errors
     browser.close()
 server.shutdown()
