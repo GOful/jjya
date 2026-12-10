@@ -13,16 +13,16 @@ input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min
 .table-wrap{height:350px;overflow:auto;border:1px solid #e2e8ed;border-radius:9px;scrollbar-width:thin;scrollbar-color:#cad6de transparent}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.6}th{white-space:nowrap;position:sticky;top:0;z-index:1;background:#f4f7f9;color:#6b7c89;text-align:left;font-size:12px;font-weight:600}td,th{padding:11px 12px;border-bottom:1px solid #edf0f3;vertical-align:middle}th:first-child,td:first-child{width:76px;color:#6b7c89;font-size:12px;overflow-wrap:anywhere}th:last-child,td:last-child{width:68px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}#inspection-picker th:first-child,#inspection-picker td:first-child{width:44px;text-align:center}.item{display:block;width:100%;padding:0;background:none;border:0;color:#2d4557;text-align:left;font-weight:400;line-height:1.7;overflow-wrap:anywhere}.item:hover{color:#176654}tbody tr:hover{background:#f6faf8}tr.selected{background:#edf7f2}tr.selected .item{color:#176654;font-weight:600}
 #risk-selected,#misc-selected{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#risk-selected:empty,#misc-selected:empty,#inspection-status:empty,#misc-status:empty{display:none}.selection-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border-radius:7px;background:#edf7f2;font-size:12px;line-height:1.6;color:#24634f}.selection-chip span{overflow-wrap:anywhere}.remove-selection{flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:#4c7e6d;font-size:21px;line-height:1}.remove-selection:hover{background:#d7ece2}
 #misc-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#misc-items button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border:1px solid #e0e6eb;border-radius:8px;background:#fff;color:#2d4557;font-size:13px;line-height:1.5;min-height:46px}#misc-items button:hover{border-color:#a9c8bb;background:#f7fbf9}#misc-items button.selected{background:#edf7f2;border-color:#8cbba7;color:#176654}#misc-items .number{font-size:12px;color:#8998a3;font-variant-numeric:tabular-nums}
-#inspection-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.inspection-choice{display:flex;align-items:center;cursor:pointer;gap:8px;min-height:42px;padding:8px 10px;border:1px solid #dce4ea;border-radius:8px;color:#435c6e;font-size:12px;font-weight:600;line-height:1.45}
+#inspection-options{display:grid;gap:6px}
+.inspection-option{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:center;gap:8px;padding:7px 8px;border:1px solid #e0e6eb;border-radius:8px}
+.inspection-option:has(input:checked){border-color:#8cbba7;background:#f2f8f5}
+.inspection-choice{display:flex;align-items:center;gap:7px;min-height:34px;cursor:pointer;color:#435c6e;font-size:12px;font-weight:600;line-height:1.45}
 .inspection-choice input{flex:none;width:17px;height:17px;margin:0;accent-color:#176654;cursor:pointer}
-.inspection-choice:has(input:checked){border-color:#8cbba7;background:#edf7f2;color:#176654}
-.inspection-choice:has(input:not(:disabled)):hover{border-color:#8cbba7}
-.inspection-choice:has(input:disabled){opacity:.55;cursor:default}
-.inspection-choice input:disabled{cursor:default}
-.inspection-dates{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding:10px 0 0;margin-top:10px;border-top:1px solid #edf0f3}
-.inspection-period-title{align-self:center;font-size:12px;font-weight:600;color:#435c6e;line-height:1.45}
-.inspection-dates input{height:34px}
+.inspection-option .field{gap:3px}
+.inspection-option .field>span{font-size:11px}
+.inspection-option input[type=date]{height:34px}
+.inspection-option input[type=date]:disabled{background:#f4f6f8;color:#6b7c89;opacity:.55}
+@media(max-width:420px),(min-width:821px) and (max-width:980px){.inspection-option{grid-template-columns:repeat(2,minmax(0,1fr))}.inspection-choice{grid-column:1/-1;min-height:24px}}
 #inspection-picker{margin-top:18px}
 #inspection-picker-heading{margin-bottom:12px}
 #inspection-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -30,8 +30,6 @@ input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min
 .inspection-card-title{margin:0 0 12px;font-size:15px}
 @media(max-width:820px){#inspection-panels{grid-template-columns:1fr;gap:16px}}
 #inspection-empty{font-size:13px;color:#6b7c89;margin:0}
-.inspection-dates[hidden]{display:none}
-@media(max-width:420px),(min-width:821px) and (max-width:980px){.inspection-dates{grid-template-columns:repeat(2,minmax(0,1fr))}.inspection-period-title{grid-column:1/-1}}
 #inspection-panels .table-wrap{height:245px}
 .inspection-selected{margin-top:14px}
 .inspection-selected[hidden]{display:none}
@@ -112,7 +110,6 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
   <section class="card" id="inspections" aria-labelledby="inspection-heading">
     <h2 id="inspection-heading"><span class="step">2</span>기간별 점검 설정</h2>
     <div id="inspection-options" role="group" aria-label="점검 종류"></div>
-    <div id="inspection-periods"></div>
     <p id="inspection-status" role="status" aria-live="polite"></p>
   </section>
 </div>
@@ -122,9 +119,8 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
     <div id="inspection-panels"></div>
   </section>
 <template id="inspection-group-template">
-  <label class="inspection-choice"><input type="checkbox"><span></span></label>
-  <div class="inspection-dates" hidden>
-    <span class="inspection-period-title"></span>
+  <div class="inspection-option">
+    <label class="inspection-choice"><input type="checkbox"><span></span></label>
     <label class="field"><span>시작일</span><input type="date" data-period="start"></label>
     <label class="field"><span>종료일</span><input type="date" data-period="end"></label>
   </div>
@@ -282,13 +278,12 @@ const enabledInspections = new Set();
 const inspectionKey = (i,j) => `inspection:${i}:${j}`;
 const inspectionGroupTemplate = document.querySelector('#inspection-group-template');
 const inspectionEmpty = document.querySelector('#inspection-empty');
+const inspectionOptions = document.querySelector('#inspection-options');
 const inspectionGroups = INSPECTIONS.map((_,i) => {
-  const [group,periodFields,panel] = inspectionGroupTemplate.content.cloneNode(true).children;
+  const [group,panel] = inspectionGroupTemplate.content.cloneNode(true).children;
   group.dataset.inspectionGroup = i;
   const checkbox = group.querySelector('input[type=checkbox]');
   const title = group.querySelector('span');
-  const periodTitle = periodFields.querySelector('.inspection-period-title');
-  periodFields.dataset.inspectionPeriod = i;
   const table = panel.querySelector('table');
   const body = panel.querySelector('.inspection-items');
   const selection = panel.querySelector('.inspection-selected');
@@ -307,7 +302,7 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
   const cardTitle = panel.querySelector('h3');
   cardTitle.id = `inspection-card-title-${i}`;
   panel.setAttribute('aria-labelledby',cardTitle.id);
-  const dates = [...periodFields.querySelectorAll('input[type=date]')];
+  const dates = [...group.querySelectorAll('input[type=date]')];
   checkbox.addEventListener('change', () => {
     if (checkbox.checked) {
       enabledInspections.add(i);
@@ -321,28 +316,34 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
       enabledInspections.delete(i);
     }
     renderInspections();
+    checkbox.focus({preventScroll:true});
   });
   dates.forEach(input => input.addEventListener('change', () => {
     if (copyButton.dataset.copying) return;
     inspectionPeriods[i][input.dataset.period] = input.value;
     if (i in inspectionSelections) applyInspectionSelection(inspectionSelections);
   }));
-  document.querySelector('#inspection-options').append(group);
-  document.querySelector('#inspection-periods').append(periodFields);
+  inspectionOptions.append(group);
   document.querySelector('#inspection-panels').append(panel);
-  return {checkbox,title,periodTitle,periodFields,table,body,dates,cardTitle,panel,selection,selectionText,removeSelection};
+  return {group,checkbox,title,table,body,dates,cardTitle,panel,selection,selectionText,removeSelection};
 });
 function renderInspections() {
   inspectionEmpty.hidden = enabledInspections.size > 0;
-  inspectionGroups.forEach(({checkbox,title,periodTitle,periodFields,table,body,dates,cardTitle,panel,selection,selectionText,removeSelection},i) => {
+  const orderedOptions = inspectionGroups.filter((_,i)=>enabledInspections.has(i))
+    .concat(inspectionGroups.filter((_,i)=>!enabledInspections.has(i)));
+  orderedOptions.forEach(({group},position) => {
+    const current = inspectionOptions.children[position];
+    if (group !== current) inspectionOptions.insertBefore(group,current);
+  });
+  inspectionGroups.forEach(({checkbox,title,table,body,dates,cardTitle,panel,selection,selectionText,removeSelection},i) => {
     const [name,,entries] = INSPECTIONS[i];
     title.textContent = name;
-    periodTitle.textContent = name;
     cardTitle.textContent = name;
     table.setAttribute('aria-label', name);
     checkbox.checked = enabledInspections.has(i);
-    periodFields.hidden = panel.hidden = !checkbox.checked;
+    panel.hidden = !checkbox.checked;
     dates.forEach(input => {
+      input.disabled = busy || !checkbox.checked;
       input.value = inspectionPeriods[i][input.dataset.period];
       input.setAttribute('aria-label', `${name} ${input.previousElementSibling.textContent}`);
     });
