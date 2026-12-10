@@ -118,7 +118,13 @@ with sync_playwright() as p:
     assert summer_items.is_visible() and winter_items.is_visible()
     assert summer_items.get_by_role('heading',name='여름철 대비 안전점검').is_visible()
     assert winter_items.get_by_role('heading',name='겨울철 대비 안전점검').is_visible()
-    assert summer_items.locator('[aria-pressed=true]').is_visible()
+    summer_item=summer_items.locator('.item[aria-pressed=true]').inner_text()
+    assert summer_items.locator('.inspection-selected span').inner_text()==summer_item
+    summer_items.get_by_role('button',name='여름철 대비 안전점검 항목 선택 해제').click()
+    assert not summer_items.locator('.inspection-selected').is_visible()
+    assert winter_items.locator('.inspection-selected').is_visible()
+    assert '여름철 대비 안전점검' not in first.locator('#output').input_value()
+    summer_items.get_by_role('button',name=summer_item,exact=True).click()
     assert summer_items.bounding_box()['y']==winter_items.bounding_box()['y']
     assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
     assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
@@ -157,6 +163,7 @@ with sync_playwright() as p:
     assert second.locator('#last-copied').inner_text()==copied_date
     assert second.locator('#items button[aria-pressed=true]').count()==1
     assert second.locator('.inspection-items button[aria-pressed=true]').count()==2
+    assert second.locator('.inspection-selected:visible').count()==2
     assert second.locator('[data-inspection-period="1"] [data-period=end]').input_value()=='2027-03-15'
     assert second.locator('#misc-select-0').get_attribute('aria-pressed')=='true'
     assert second.locator('#misc-select-6').get_attribute('aria-pressed')=='true'
