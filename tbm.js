@@ -205,16 +205,39 @@
     if(!chosen('tbm-area').length){$('tbm-status').textContent='작업구간을 1개 이상 선택하세요.';return;}
     if(!data.risks.length){$('tbm-status').textContent='유해·위험요인을 1개 이상 선택하세요.';return;}
     if(data.risks.some(item=>!item.activities.length)){$('tbm-status').textContent='선택한 유해·위험요인의 관리활동을 1개 이상 선택하세요.';return;}
+    if(typeof window.showSaveFilePicker!=='function'){
+      $('tbm-status').textContent='이 브라우저에서는 저장 창을 열 수 없습니다. HTTPS 주소를 Windows의 Chrome 또는 Edge에서 열어 주세요.';
+      return;
+    }
     downloading=true;
     try{
       const fileName=`작업 전 안전교육(TBM)(${data.date.replaceAll('-','.')}_${data.shift}).hwpx`;
-      $('tbm-controls').disabled=true;$('tbm-download').disabled=true;$('tbm-status').textContent='HWPX 생성 중…';
+      $('tbm-controls').disabled=true;$('tbm-download').disabled=true;
+      $('tbm-status').textContent='저장 위치를 선택하세요.';
+      let fileHandle;
+      try {
+        fileHandle=await window.showSaveFilePicker({
+          suggestedName:fileName,
+          types:[{description:'HWPX 문서',accept:{'application/hwp+zip':['.hwpx']}}]
+        });
+      } catch(error) {
+        if(error.name!=='AbortError') throw error;
+        $('tbm-status').textContent='파일 저장을 취소했습니다.';
+        return;
+      }
+      $('tbm-status').textContent='HWPX 생성 중…';
       if(!templatePromise)templatePromise=fetch('assets/tbm-template.hwpx?v=20261121-download-label',{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('양식을 불러오지 못했습니다.');return response.arrayBuffer();}).catch(error=>{templatePromise=null;throw error;});
       const bytes=window.HwpxBuilder.fill(await templatePromise,data);
       const blob=new Blob([bytes],{type:'application/hwp+zip'});
-      const url=URL.createObjectURL(blob),link=document.createElement('a');
-      link.hidden=true;link.href=url;link.download=fileName;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      $('tbm-status').textContent='안전교육일지 다운로드 완료';
+      const writable=await fileHandle.createWritable();
+      try {
+        await writable.write(blob);
+        await writable.close();
+      } catch(error) {
+        await writable.abort().catch(()=>{});
+        throw error;
+      }
+      $('tbm-status').textContent=`${fileHandle.name} 저장 완료`;
       preview();
     }catch(error){$('tbm-status').textContent=error.message||'문서 생성에 실패했습니다. 입력 내용을 확인하고 다시 시도하세요.';}
     finally{downloading=false;$('tbm-controls').disabled=false;$('tbm-download').disabled=false;}

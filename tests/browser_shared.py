@@ -97,8 +97,25 @@ with sync_playwright() as p:
     assert first.locator('#misc-items .number').all_text_contents()==[str(i) for i in range(1,8)]
     first.locator('#misc-select-6').click()
     first.locator('#items button').first.click()
-    first.locator('#inspection-items button').first.click()
-    first.locator('#inspection-start').fill('2026-03-25');first.locator('#inspection-end').fill('2026-10-15')
+    summer=first.locator('[data-inspection-group="0"]')
+    winter=first.locator('[data-inspection-group="1"]')
+    assert not summer.locator('table').is_visible()
+    summer.get_by_role('checkbox').check()
+    summer.locator('[data-period=start]').fill('2026-03-25')
+    summer.locator('[data-period=end]').fill('2026-10-15')
+    summer.locator('.item').first.click()
+    winter.get_by_role('checkbox').check()
+    winter.locator('[data-period=start]').fill('2026-11-15')
+    winter.locator('[data-period=end]').fill('2027-03-15')
+    winter.locator('.item').first.click()
+    assert summer.locator('table').is_visible() and winter.locator('table').is_visible()
+    assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
+    assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
+    winter.get_by_role('checkbox').uncheck()
+    assert not winter.locator('table').is_visible()
+    assert '겨울철 대비 안전점검' not in first.locator('#output').input_value()
+    winter.get_by_role('checkbox').check()
+    winter.locator('.item').first.click()
     first.locator('#output-heading').click();first.locator('#misc-select-0').click()
     text=first.locator('#output').input_value()
     assert '\n  - ' in text and '◦' not in text
@@ -116,7 +133,7 @@ with sync_playwright() as p:
     first.locator('#output').fill(first.locator('#output').input_value()+'\n공유 메모')
     first.locator('#copy').click();first.wait_for_function("!document.querySelector('#copy').disabled")
     assert first.locator('#last-copied').inner_text().startswith('최근 복사 · ')
-    assert counts=={'일상|1':1,'inspection:0:0':1}
+    assert counts=={'일상|1':1,'inspection:0:0':1,'inspection:1:0':1}
     assert first.evaluate('navigator.clipboard.readText()')==first.locator('#output').input_value()
     copied_body=first.locator('#output').input_value()
     copied_date=first.locator('#last-copied').inner_text()
@@ -128,10 +145,11 @@ with sync_playwright() as p:
     assert second.locator('#output').input_value()==copied_body
     assert second.locator('#last-copied').inner_text()==copied_date
     assert second.locator('#items button[aria-pressed=true]').count()==1
-    assert second.locator('#inspection-items button[aria-pressed=true]').count()==1
+    assert second.locator('.inspection-items button[aria-pressed=true]').count()==2
+    assert second.locator('[data-inspection-group="1"] [data-period=end]').input_value()=='2027-03-15'
     assert second.locator('#misc-select-0').get_attribute('aria-pressed')=='true'
     assert second.locator('#misc-select-6').get_attribute('aria-pressed')=='true'
-    assert second.locator('#inspection-start').input_value()=='2026-03-25'
+    assert second.locator('[data-inspection-group="0"] [data-period=start]').input_value()=='2026-03-25'
     second.locator('#copy').click();second.wait_for_function("!document.querySelector('#copy').disabled")
     assert counts['일상|1']==1
     # An outdated browser cannot overwrite another visitor's new copy.
@@ -156,10 +174,11 @@ with sync_playwright() as p:
     switch('을조')
     assert second.locator('#output').input_value()==''
     assert second.locator('#items tr td:last-child').first.inner_text()=='0회'
-    second.locator('#items button').nth(1).click();second.locator('#inspection-items button').nth(1).click()
+    second.locator('[data-inspection-group="0"] input[type=checkbox]').check()
+    second.locator('#items button').nth(1).click();second.locator('[data-inspection-group="0"] .item').nth(1).click()
     second.locator('#copy').click();second.wait_for_function("!document.querySelector('#copy').disabled")
     assert team_counts['을조']=={'일상|2':1,'inspection:0:1':1}
-    assert counts=={'일상|1':1,'inspection:0:0':1}
+    assert counts=={'일상|1':1,'inspection:0:0':1,'inspection:1:0':1}
     second.locator('#copy').click();second.wait_for_function("!document.querySelector('#copy').disabled")
     assert team_counts['을조']['일상|2']==1
     switch('갑조')
@@ -304,9 +323,10 @@ with sync_playwright() as p:
     second.reload();second.wait_for_function("!document.querySelector('#workspace').disabled")
     for team in ['갑조','을조','병조']:
         switch(team)
-        assert second.locator('#inspection-items tr[data-item-id="0"] .item').text_content()=='수정된 여름 점검 "공통"\n추가 사항'
+        second.locator('[data-inspection-group="0"] input[type=checkbox]').check()
+        assert second.locator('[data-inspection-group="0"] .inspection-items tr[data-item-id="0"] .item').text_content()=='수정된 여름 점검 "공통"\n추가 사항'
         assert second.locator('#misc-select-0').inner_text().endswith('검침 관리')
-    second.locator('#inspection-items tr[data-item-id="0"] .item').click()
+    second.locator('[data-inspection-group="0"] .inspection-items tr[data-item-id="0"] .item').click()
     second.locator('#misc-select-0').click()
     second.locator('#items tr[data-item-id="1"] button').click()
     assert '수정된 여름 점검 "공통"\n추가 사항' in second.locator('#output').input_value()

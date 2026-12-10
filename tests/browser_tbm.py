@@ -1,4 +1,4 @@
-"""Functional HWPX download test using the real browser ZIP/XML writer, no live DB."""
+"""Functional HWPX save test using the browser ZIP/XML writer and a simulated file picker."""
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -13,7 +13,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 HP='http://www.hancom.co.kr/hwpml/2011/paragraph'
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
+    page=browser.new_page(viewport={'width':1440,'height':1000})
     errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
     page.route('**/supabase-config.js',lambda route:route.fulfill(content_type='application/javascript',body='window.SUPABASE_CONFIG={enabled:false};'))
     page.goto(f'http://127.0.0.1:{server.server_port}/index.html')
@@ -132,9 +132,38 @@ with sync_playwright() as p:
     ]
     assert page.locator('#tbm-zoom').count()==0
     page.screenshot(path='/tmp/tbm-generator-desktop.png',full_page=True)
-    with page.expect_download() as info:page.locator('#tbm-download').click()
-    download=info.value;assert download.suggested_filename=='작업 전 안전교육(TBM)(2026.11.14_야간).hwpx'
-    file=Path(download.path());data=file.read_bytes()
+    downloads=[]
+    page.on('download',lambda download:downloads.append(download.suggested_filename))
+    page.evaluate("""() => {
+      window.showSaveFilePicker = undefined;
+    }""")
+    page.locator('#tbm-download').click()
+    assert '저장 창을 열 수 없습니다' in page.locator('#tbm-status').inner_text()
+    page.evaluate("""() => {
+      window.showSaveFilePicker = async () => { throw new DOMException('Cancelled', 'AbortError'); };
+    }""")
+    page.locator('#tbm-download').click()
+    assert page.locator('#tbm-status').inner_text()=='파일 저장을 취소했습니다.'
+    page.evaluate("""() => {
+      window.showSaveFilePicker = async options => {
+        window.pickerOptions = options;
+        window.pickerHasActivation = navigator.userActivation.isActive;
+        return {
+          name: '사용자가 고른 이름.hwpx',
+          createWritable: async () => ({
+            write: async blob => { window.savedBytes = Array.from(new Uint8Array(await blob.arrayBuffer())); },
+            close: async () => { window.saveClosed = true; }
+          })
+        };
+      };
+    }""")
+    page.locator('#tbm-download').click()
+    page.wait_for_function('window.saveClosed')
+    assert page.evaluate('window.pickerHasActivation')
+    assert page.evaluate('window.pickerOptions.suggestedName')=='작업 전 안전교육(TBM)(2026.11.14_야간).hwpx'
+    assert page.locator('#tbm-status').inner_text()=='사용자가 고른 이름.hwpx 저장 완료'
+    assert downloads==[]
+    data=bytes(page.evaluate('window.savedBytes'))
     with ZipFile(BytesIO(data)) as z:
         assert z.testzip() is None
         assert z.infolist()[0].filename=='mimetype' and z.infolist()[0].compress_type==ZIP_STORED
@@ -277,4 +306,4 @@ with sync_playwright() as p:
     assert not errors,errors
     browser.close()
 server.shutdown()
-print('PASS: generator switch, automatic shift/time, ranked workers, multiple areas, selectable deduplicated risks, manual checkboxes, actual HWPX download, CRC/XML validity, form geometry/styles, blank signatures, mobile layout')
+print('PASS: generator switch, automatic shift/time, ranked workers, multiple areas, selectable deduplicated risks, manual checkboxes, HWPX save picker and file output, CRC/XML validity, form geometry/styles, blank signatures, mobile layout')
