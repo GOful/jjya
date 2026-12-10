@@ -102,14 +102,19 @@ with sync_playwright() as p:
     summer_items=first.locator('#inspection-panel-0')
     winter_items=first.locator('#inspection-panel-1')
     winter_tab=first.locator('[aria-controls="inspection-panel-1"]')
+    assert first.locator('section.card[aria-labelledby="inspection-heading"]').get_by_role('checkbox').count()==6
+    assert first.locator('section.card[aria-labelledby="inspection-picker-heading"]').locator('#inspection-panels').count()==1
+    assert first.locator('#inspection-periods input:visible').count()==0
     assert not summer_items.is_visible()
-    summer.get_by_role('checkbox').check()
-    summer.locator('[data-period=start]').fill('2026-03-25')
-    summer.locator('[data-period=end]').fill('2026-10-15')
+    summer.click()
+    assert summer.get_by_role('checkbox').is_checked()
+    assert first.locator('#inspection-periods input:visible').count()==2
+    first.locator('[data-inspection-period="0"]').locator('[data-period=start]').fill('2026-03-25')
+    first.locator('[data-inspection-period="0"]').locator('[data-period=end]').fill('2026-10-15')
     summer_items.locator('.item').first.click()
     winter.get_by_role('checkbox').check()
-    winter.locator('[data-period=start]').fill('2026-11-15')
-    winter.locator('[data-period=end]').fill('2027-03-15')
+    first.locator('[data-inspection-period="1"]').locator('[data-period=start]').fill('2026-11-15')
+    first.locator('[data-inspection-period="1"]').locator('[data-period=end]').fill('2027-03-15')
     winter_tab.click()
     winter_items.locator('.item').first.click()
     assert not summer_items.is_visible() and winter_items.is_visible()
@@ -153,10 +158,10 @@ with sync_playwright() as p:
     assert second.locator('#last-copied').inner_text()==copied_date
     assert second.locator('#items button[aria-pressed=true]').count()==1
     assert second.locator('.inspection-items button[aria-pressed=true]').count()==2
-    assert second.locator('[data-inspection-group="1"] [data-period=end]').input_value()=='2027-03-15'
+    assert second.locator('[data-inspection-period="1"] [data-period=end]').input_value()=='2027-03-15'
     assert second.locator('#misc-select-0').get_attribute('aria-pressed')=='true'
     assert second.locator('#misc-select-6').get_attribute('aria-pressed')=='true'
-    assert second.locator('[data-inspection-group="0"] [data-period=start]').input_value()=='2026-03-25'
+    assert second.locator('[data-inspection-period="0"] [data-period=start]').input_value()=='2026-03-25'
     second.locator('#copy').click();second.wait_for_function("!document.querySelector('#copy').disabled")
     assert counts['일상|1']==1
     # An outdated browser cannot overwrite another visitor's new copy.
