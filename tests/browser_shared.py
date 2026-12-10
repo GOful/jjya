@@ -331,14 +331,15 @@ with sync_playwright() as p:
     assert first.get_by_role('button',name='내용 수정',exact=True).count()==1
     def select_editor(page, kind):
         page.locator('#edit-content').click()
-        page.locator(f'#content-editor-chooser button[value="{kind}"]').click()
+        page.locator('#catalog-editor').wait_for(state='visible')
+        page.locator(f'[data-editor-kind="{kind}"]').click()
     select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
     first.locator('#training-edit-risk').fill('수정된 위험 "항목", (공통)')
     first.locator('#training-edit-rules').fill('공통 안전수칙\n작업 전 차단 확인')
     first.locator('#save-training').click()
     first.wait_for_function("document.querySelector('#training-edit-status').textContent.includes('공통으로 저장')")
-    first.locator('#close-training-editor').click()
+    first.locator('#close-catalog-editor').click()
     assert first.locator('#output').input_value()==original_body
     assert first.locator('#last-copied').inner_text()==original_date
     assert first.locator('#items tr[data-item-id="1"] button').inner_text()=='수정된 위험 "항목", (공통)'
@@ -355,14 +356,14 @@ with sync_playwright() as p:
     first.wait_for_function("document.querySelector('#training-edit-status').textContent.includes('다른 사람이')")
     assert first.locator('#training-edit-risk').input_value()=='덮어쓰면 안 되는 입력'
     assert catalog['training'][0][2]=='다른 사람이 먼저 수정'
-    first.locator('#close-training-editor').click()
+    first.locator('#close-catalog-editor').click()
     select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
     assert first.locator('#training-edit-risk').input_value()=='다른 사람이 먼저 수정'
     first.locator('#training-edit-risk').fill('공통 최종 위험항목')
     first.locator('#save-training').click()
     first.wait_for_function("document.querySelector('#training-edit-status').textContent.includes('공통으로 저장')")
-    first.locator('#close-training-editor').click()
+    first.locator('#close-catalog-editor').click()
     second.reload();second.wait_for_function("!document.querySelector('#workspace').disabled")
     for team in ['갑조','을조','병조']:
         switch(team)
@@ -373,7 +374,7 @@ with sync_playwright() as p:
     assert json.dumps(team_counts,sort_keys=True)==counts_before
     select_editor(second,'training');second.locator('#training-editor').wait_for(state='visible')
     assert second.locator('#training-editor').bounding_box()['width']<=390
-    second.locator('#close-training-editor').click()
+    second.locator('#close-catalog-editor').click()
     # Inspection and misc editors share content but preserve old body/counts and stable positions.
     unchanged_body=first.locator('#output').input_value()
     unchanged_date=first.locator('#last-copied').inner_text()
@@ -383,7 +384,7 @@ with sync_playwright() as p:
     first.locator('#extra-edit-content').fill('수정된 여름 점검 "공통"\n추가 사항')
     first.locator('#save-extra-content').click()
     first.wait_for_function("document.querySelector('#extra-edit-status').textContent.includes('공통으로 저장')")
-    first.locator('#close-extra-editor').click()
+    first.locator('#close-catalog-editor').click()
     assert first.locator('#output').input_value()==unchanged_body
     assert first.locator('#last-copied').inner_text()==unchanged_date
     assert catalog['inspections'][0][2][0]=='수정된 여름 점검 "공통"\n추가 사항'
@@ -401,7 +402,7 @@ with sync_playwright() as p:
     first.locator('#save-extra-content').click()
     first.wait_for_function("document.querySelector('#extra-edit-status').textContent.includes('add-office-task.sql')")
     assert first.locator('#extra-edit-log').input_value()=='* 수정된 행정업무'
-    first.locator('#close-extra-editor').click()
+    first.locator('#close-catalog-editor').click()
     # Once the office row is registered, it uses the same editor and stable insertion position.
     catalog['misc'].append(['서무업무','* 분소행정업무처리'])
     select_editor(first,'misc');first.locator('#extra-content-editor').wait_for(state='visible')
@@ -410,7 +411,7 @@ with sync_playwright() as p:
     first.locator('#extra-edit-log').fill('* 수정된 분소행정업무처리')
     first.locator('#save-extra-content').click()
     first.wait_for_function("document.querySelector('#extra-edit-status').textContent.includes('공통으로 저장')")
-    first.locator('#close-extra-editor').click()
+    first.locator('#close-catalog-editor').click()
     assert first.locator('#output').input_value()==unchanged_body
     second.reload();second.wait_for_function("!document.querySelector('#workspace').disabled")
     for team in ['갑조','을조','병조']:
@@ -429,7 +430,7 @@ with sync_playwright() as p:
     assert json.dumps(team_counts,sort_keys=True)==counts_before
     select_editor(second,'inspection');second.locator('#extra-content-editor').wait_for(state='visible')
     assert second.locator('#extra-content-editor').bounding_box()['width']<=390
-    second.locator('#close-extra-editor').click()
+    second.locator('#close-catalog-editor').click()
     # A server-side save error shows its diagnostic code and keeps the user's input.
     select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
@@ -439,7 +440,7 @@ with sync_playwright() as p:
     first.wait_for_function("document.querySelector('#training-edit-status').textContent.includes('42501')")
     assert first.locator('#training-edit-risk').input_value()=='실패해도 보존할 입력'
     assert catalog['training'][0][2]=='공통 최종 위험항목'
-    first.locator('#close-training-editor').click()
+    first.locator('#close-catalog-editor').click()
     # Keep v1 database compatibility until the owner applies migration SQL.
     def legacy_api(route):
         path=route.request.url.split('.supabase.co',1)[1]
@@ -457,6 +458,41 @@ with sync_playwright() as p:
     failed.route('https://*.supabase.co/**',lambda route:route.fulfill(status=403,content_type='application/json',body='{}'))
     failed.goto(url);failed.wait_for_function("document.querySelector('#cloud-status').textContent.length > 0")
     assert failed.locator('#category').is_disabled()
+    first.unroute('**/rest/v1/rpc/save_app_catalog')
+    select_editor(first,'inspection')
+    first.locator('#add-inspection-group').click()
+    first.locator('#extra-edit-title').fill('신규 배수로 점검')
+    first.locator('#extra-edit-content').fill('배수로 덮개 상태 확인')
+    first.locator('#save-extra-content').click()
+    first.wait_for_function("document.querySelector('#extra-edit-status').textContent.includes('공통으로 저장')")
+    first.locator('#add-extra-item').click()
+    first.locator('#extra-edit-content').fill('집수정 이물질 확인')
+    first.locator('#save-extra-content').click()
+    first.wait_for_function("document.querySelector('#extra-edit-status').textContent.includes('공통으로 저장')")
+    first.locator('[data-editor-kind="training"]').click()
+    first.locator('#add-training').click()
+    first.locator('#training-edit-category').fill('배수 작업')
+    first.locator('#training-edit-risk').fill('미끄러짐 위험')
+    first.locator('#training-edit-rules').fill('미끄럼 방지 안전화 착용')
+    first.locator('#save-training').click()
+    first.wait_for_function("document.querySelector('#training-edit-status').textContent.includes('공통으로 저장')")
+    first.locator('[data-editor-kind="misc"]').click()
+    first.locator('#add-extra-item').click()
+    first.locator('#extra-edit-content').fill('신규 기타업무')
+    first.locator('#extra-edit-log').fill('* 배수로 순회 확인')
+    first.locator('#save-extra-content').click()
+    first.wait_for_function("document.querySelector('#extra-edit-status').textContent.includes('공통으로 저장')")
+    first.locator('#close-catalog-editor').click()
+    new_group=first.locator('[data-inspection-group="6"]')
+    new_group.locator('[data-period=start]').fill('2026-09-01')
+    new_group.locator('[data-period=end]').fill('2026-09-30')
+    first.wait_for_function("inspectionDateSave===null")
+    second.reload()
+    second.wait_for_function("!document.querySelector('#workspace').disabled")
+    second.select_option('#category','배수 작업')
+    assert second.locator('#items .item').inner_text()=='미끄러짐 위험'
+    assert second.locator('#inspection-panel-6 .item').all_inner_texts()==['배수로 덮개 상태 확인','집수정 이물질 확인']
+    assert '신규 기타업무' in second.locator('#misc-items').inner_text()
     assert not errors,errors
     browser.close()
 server.shutdown()

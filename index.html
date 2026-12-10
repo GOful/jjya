@@ -8,7 +8,7 @@
 <style>
 :root{font-family:system-ui,-apple-system,"맑은 고딕",sans-serif;color:#213649;background:#f4f6f8;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0}main{max-width:1240px;margin:32px auto;padding:0 24px 24px}header{margin-bottom:24px}h1{font-size:26px;letter-spacing:-1px;margin:0}h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 20px;letter-spacing:-.4px}.step{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#edf4f1;color:#246957;font-size:13px;font-weight:700;flex-shrink:0}
-.card{background:#fff;border:1px solid #e0e6eb;border-radius:14px;padding:22px;margin-top:18px;box-shadow:0 2px 6px #25394b03;min-width:0}.inspection-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.inspection-columns .card{margin:0}.bar{margin-bottom:18px;min-width:0}.training-toolbar{display:grid;grid-template-columns:minmax(120px,180px)}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field>span{font-size:12px;font-weight:600;color:#6b7c89}
+.card{background:#fff;border:1px solid #e0e6eb;border-radius:14px;padding:22px;margin-top:18px;box-shadow:0 2px 6px #25394b03;min-width:0}.inspection-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.inspection-columns .card{margin:0}.bar{margin-bottom:18px;min-width:0}.training-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.training-header h2{margin:0}.training-header select{width:120px;max-width:40%;height:34px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field>span{font-size:12px;font-weight:600;color:#6b7c89}
 input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min-width:0;height:40px;border:1px solid #d5dfe6;border-radius:7px;padding:0 9px;background:#fff;color:#263e50;font-size:13px}input[type=date]{font-size:12px;padding:0 6px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7cbca9;outline-offset:2px}
 .table-wrap{height:350px;overflow:auto;border:1px solid #e2e8ed;border-radius:9px;scrollbar-width:thin;scrollbar-color:#cad6de transparent}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.6}th{white-space:nowrap;position:sticky;top:0;z-index:1;background:#f4f7f9;color:#6b7c89;text-align:left;font-size:12px;font-weight:600}td,th{padding:11px 12px;border-bottom:1px solid #edf0f3;vertical-align:middle}th:first-child,td:first-child{width:76px;color:#6b7c89;font-size:12px;overflow-wrap:anywhere}th:last-child,td:last-child{width:68px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}#inspection-picker th:first-child,#inspection-picker td:first-child{width:44px;text-align:center}.item{display:block;width:100%;padding:0;background:none;border:0;color:#2d4557;text-align:left;font-weight:400;line-height:1.7;overflow-wrap:anywhere}.item:hover{color:#176654}tbody tr:hover{background:#f6faf8}tr.selected{background:#edf7f2}tr.selected .item{color:#176654;font-weight:600}
 #risk-selected,#misc-selected{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#risk-selected:empty,#misc-selected:empty,#inspection-status:empty,#inspection-save-status:empty,#misc-status:empty{display:none}.selection-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border-radius:7px;background:#edf7f2;font-size:12px;line-height:1.6;color:#24634f}.selection-chip span{overflow-wrap:anywhere}.remove-selection{flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:#4c7e6d;font-size:21px;line-height:1}.remove-selection:hover{background:#d7ece2}
@@ -47,7 +47,7 @@ input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min
 textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid #dce4ea;border-radius:9px;resize:vertical;line-height:1.9;font-size:14px;color:#2d4557;background:#fcfdfd}.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}#copy{padding:10px 28px;border:0;border-radius:7px;background:#176654;color:white;font-weight:600;font-size:14px;min-height:42px}#copy:hover:not(:disabled){background:#104e40}#status{font-size:12px;color:#6b7c89;line-height:1.6}#notice,#inspection-status,#misc-status{font-size:13px;line-height:1.7;color:#a1432e}#notice{margin-bottom:12px}
 @media(max-width:1000px) and (min-width:821px){.card{padding:18px}td,th{padding:10px 8px}}
 @media(max-width:820px){.inspection-columns{grid-template-columns:1fr;gap:16px}main{padding:0 16px 20px;margin-top:24px}.card{padding:18px;margin-top:16px}.table-wrap{height:310px}#misc-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){h1{font-size:23px}h2{font-size:16px;margin-bottom:16px}main{padding:0 12px 16px}.card{padding:16px}.training-toolbar{grid-template-columns:1fr}#misc-items button{padding:10px;font-size:12px;gap:7px}td,th{padding:10px 8px}th:first-child,td:first-child{width:66px}textarea{padding:12px;font-size:13px;min-height:340px}}
+@media(max-width:480px){h1{font-size:23px}h2{font-size:16px;margin-bottom:16px}main{padding:0 12px 16px}.card{padding:16px}#misc-items button{padding:10px;font-size:12px;gap:7px}td,th{padding:10px 8px}th:first-child,td:first-child{width:66px}textarea{padding:12px;font-size:13px;min-height:340px}}
 .work-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}.work-columns>.card{margin-top:0}.work-columns textarea{min-height:360px}@media(max-width:820px){.work-columns{grid-template-columns:1fr;gap:16px;margin-top:16px}}
 [hidden]{display:none!important}.workspace{border:0;padding:0;margin:0;min-width:0}.copy-meta{font-size:12px;color:#6b7c89;line-height:1.6;margin:-12px 0 20px}.copy-meta:has(#last-copied:empty):has(#cloud-status:empty){display:none}#cloud-status:empty{display:none}#cloud-status{color:#a1432e;margin:8px 0 0}
 .team-tabs{display:flex;gap:4px;width:fit-content;padding:4px;margin:0 0 20px;border:1px solid #dce4ea;border-radius:10px;background:#eaf0f3}.team-tabs button{min-width:80px;padding:9px 20px;border:0;border-radius:7px;background:transparent;color:#657987;font-size:14px;font-weight:600}.team-tabs button[aria-pressed=true]{background:#fff;color:#176654;box-shadow:0 1px 4px #21364912}.team-tabs button:disabled{opacity:.55}.copy-meta{margin-top:-8px}
@@ -55,10 +55,20 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .content-edit-button{white-space:nowrap;border:1px solid #d6e1e7;border-radius:6px;background:#fff;color:#176654;padding:6px 9px;font-size:11px;font-weight:500}.content-edit-button:hover{background:#edf7f2}.content-editor{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d6e1e7;border-radius:14px;padding:24px;color:#213649}.content-editor::backdrop{background:#172c4066}.content-editor h2{margin-bottom:8px}.content-editor .field{margin:18px 0}.content-editor textarea{min-height:110px;line-height:1.7;padding:12px}#training-edit-risk{min-height:90px!important}.editor-scope{font-size:12px;color:#607588;margin:0}.editor-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}.editor-actions button{padding:10px 18px;border:1px solid #d6e1e7;border-radius:7px;background:#fff;color:#526779}#save-training,#save-extra-content{background:#176654;color:#fff;border-color:#176654}.editor-status{font-size:13px;line-height:1.7;color:#176654}.editor-status:empty{display:none}@media(max-width:480px){.content-edit-button{padding:6px;font-size:11px}.content-editor{padding:18px}}
 .workspace-actions{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}
 .workspace-actions button{min-height:36px;padding:7px 12px;font-size:13px}
-#content-editor-chooser{max-width:340px}
-.content-editor-choices{display:grid;gap:8px}
-.content-editor-choices button{min-height:42px;text-align:left;padding:8px 12px;border:1px solid #d6e1e7;border-radius:8px;background:#fff;color:#263e50}
-.content-editor-choices button:hover{background:#edf7f2;border-color:#8cbba7}
+#catalog-editor{width:min(900px,calc(100% - 24px));background:#fcfdfd}
+.catalog-editor-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.catalog-editor-header h2{margin:0}
+.catalog-tabs,.catalog-add-actions{display:flex;gap:6px;flex-wrap:wrap}
+.catalog-tabs{border-bottom:1px solid #dce4ea;padding-bottom:12px}
+.catalog-tabs button{border:1px solid #d6e1e7;border-radius:7px;background:#fff;color:#435c6e;padding:8px 10px;font-size:13px}
+.catalog-tabs button[aria-pressed=true]{background:#edf7f2;border-color:#8cbba7;color:#176654;font-weight:600}
+.catalog-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:start}
+.catalog-sidebar{min-width:0}
+.catalog-sidebar select[size]{height:auto;padding:4px}
+.catalog-sidebar select[size] option{padding:7px 5px}
+#catalog-editor .field[hidden],#add-inspection-group[hidden]{display:none}
+#catalog-editor input{width:100%;min-height:36px;padding:6px 9px;border:1px solid #d5dfe6;border-radius:7px;background:white;color:#263e50}
+@media(max-width:640px){.catalog-layout{grid-template-columns:1fr;gap:0}.catalog-sidebar select[size]{height:116px}}
 .app-header{display:flex;align-items:center;margin-bottom:22px}.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.generator-tabs{margin:0;max-width:100%}.generator-tabs button{min-width:0;font-size:14px;padding:10px 16px}.document-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:13px}.document-toolbar label{display:flex;gap:8px;align-items:center}.document-toolbar select{width:85px}#tbm-download{border:0;border-radius:7px;padding:10px 18px;background:#176654;color:#fff;font-weight:600}#tbm-status{font-size:12px;color:#607588}.tbm-document-viewport{width:100%;overflow:auto;border:1px solid #d8e0e6;border-radius:10px;background:#e7ecf0;padding:24px;box-sizing:border-box}#tbm-paper-stage{width:794px;margin:0 auto;position:relative}.tbm-paper{width:794px;min-height:1123px;padding:72px 56px 52px;background:#fff;box-shadow:0 2px 12px #21364915;color:#000;font-family:"함초롬바탕","바탕",Batang,serif;font-size:14px;line-height:1.45;box-sizing:border-box}.tbm-paper h2{font-family:"맑은 고딕",sans-serif;display:block;text-align:center;font-size:28px;font-weight:800;letter-spacing:-1px;margin:0 0 12px}.tbm-document-table{width:640.5px;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:1.45}.tbm-document-table td{position:relative;width:auto!important;max-width:none!important;min-width:0!important;border:1px solid #202020;padding:3px 5px;vertical-align:middle;text-align:left!important;white-space:normal!important;color:#000;font-size:inherit;overflow-wrap:anywhere}.tbm-document-table td.document-label{text-align:center!important;font-weight:600;white-space:pre-line!important}.tbm-document-table td.document-top-cell{border:0;padding:2px 0;font-size:14px}.tbm-document-table td.document-approval{border:1px solid #202020;text-align:center!important;white-space:pre-line!important;padding:2px;font-size:12px}.tbm-document-table td.document-spacer{height:3px;padding:0;border:0}.tbm-document-table td#tbm-cell-6{vertical-align:middle;color:#1759ac;font-size:13px;padding:3px 5px}.tbm-document-table input:not([type=checkbox]):not([type=hidden]),.tbm-document-table select,.tbm-document-table textarea{font-family:inherit;font-size:inherit;color:#1759ac;background:#f8fbff;border:0;border-bottom:1px dotted #a7bdd5;border-radius:0;padding:1px 2px;min-width:0;max-width:100%;height:22px;line-height:1.35;box-shadow:none}.tbm-document-table td>input:not([type=checkbox]){width:100%}.tbm-document-table textarea{display:block;width:100%;min-height:38px;height:40px;resize:vertical;margin:0}.tbm-document-table input[type=checkbox]{width:12px;height:12px;margin:0;accent-color:#1759ac;vertical-align:middle}.tbm-document-table input:focus,.tbm-document-table select:focus,.tbm-document-table textarea:focus{outline:2px solid #74b9a0;outline-offset:1px;background:#f1fbf6}.document-line{display:flex;gap:4px;align-items:center;min-height:24px;margin:0;white-space:nowrap}.document-line>input{flex:1;width:10px}.document-line>input[type=date]{flex:0 0 135px}.document-line>input[type=time]{flex:0 0 98px}#tbm-cell-0 .document-line{gap:2px;font-size:12px}#tbm-cell-0 input[type=date]{flex-basis:118px}#tbm-cell-0 input[type=time]{flex-basis:72px}#tbm-weekday{font-size:12px}.document-work-title{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-bottom:3px}#tbm-shift{width:48px}#tbm-work-preset{width:185px}#tbm-work-title{width:200px}#tbm-plan-people{font-size:13px}.document-methods{display:grid;grid-template-columns:72px minmax(0,1fr);gap:5px}.document-methods label{display:block;min-height:21px}.document-methods details{font-size:11px;color:#6c8295}.document-methods summary{cursor:pointer}.document-methods textarea{width:100%}#tbm-plan-risk-summary{white-space:pre-wrap;padding-left:23px;line-height:1.45}.document-education{display:flex;gap:4px;align-items:center;padding-left:23px}.document-education select{max-width:230px}.document-education input{width:170px}.document-risk-picker{display:inline-block;position:relative;margin-left:10px;font-size:11px;font-weight:400;vertical-align:middle}.document-risk-picker>summary{cursor:pointer;display:inline-block;padding:1px 6px;border:1px solid #aac5b7;border-radius:4px;color:#176654;background:#f4fbf7}.document-risk-menu{position:absolute;top:100%;left:0;width:480px;max-width:calc(100vw - 64px);z-index:20;padding:12px;background:#fff;border:1px solid #aac5b7;border-radius:8px;box-shadow:0 6px 22px #21364925;font-family:system-ui,sans-serif;text-align:left;font-size:12px}.document-risk-menu>label{display:flex;align-items:center;gap:8px;margin-bottom:8px}.document-risk-menu select{min-width:130px}#tbm-risk-list{max-height:250px;overflow:auto}.tbm-risk-option{display:flex;gap:8px;align-items:baseline;padding:8px 3px;border-bottom:1px solid #edf0f3;cursor:pointer;font-size:12px;font-weight:400}.document-risk-row{display:flex;gap:3px;align-items:flex-start;margin:3px 0}.document-risk-row>span{padding-top:3px;font-size:13px}.document-risk-row textarea{flex:1;font-size:13px}.document-remove{border:0;background:transparent;color:#8a9ba5;font-size:17px;padding:0;width:15px;line-height:20px}.document-outcome{display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;font-family:system-ui,sans-serif;font-size:10px}.document-outcome label{display:inline-flex;align-items:center;gap:2px}.document-outcome input[type=hidden]{display:none}#tbm-cell-33{font-size:11px}#tbm-cell-26,#tbm-cell-29{font-size:12px}#tbm-cell-1{writing-mode:vertical-rl;letter-spacing:8px}#tbm-cell-31 input,#tbm-cell-30 input,#tbm-cell-35 input,#tbm-cell-36 input,#tbm-cell-37 input,#tbm-cell-38 input{text-align:center}#tbm-legal{font-size:10px;line-height:1.35;margin-top:6px}#tbm-legal p{margin:0}@media(max-width:600px){.generator-tabs{width:100%}.generator-tabs button{font-size:12px;padding:10px 8px;flex:1}.tbm-document-viewport{padding:12px}.document-toolbar{gap:10px}.document-toolbar #tbm-status{flex-basis:100%}}
 /* TBM fixed presets and compact multi-select controls. */
 .document-clock{flex:0 0 58px!important;width:58px!important;text-align:center}
@@ -103,7 +113,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .tbm-activity-list input{flex:0 0 auto;margin-top:2px!important}
 </style>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=automatic-inspection-periods"></script>
+<script src="cloud.js?v=catalog-editor"></script>
 <script src="hwpx.js?v=20261121-download-label" defer></script>
 <script src="assets/tbm-layout.js?v=20261121-download-label" defer></script>
 <script src="tbm.js?v=save-picker" defer></script>
@@ -121,9 +131,11 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 </div>
 <div class="inspection-columns">
 <section class="card" aria-labelledby="list-heading">
-<h2 id="list-heading"><span class="step">1</span>위험예지훈련</h2>
+<div class="training-header">
+  <h2 id="list-heading"><span class="step">1</span>위험예지훈련</h2>
+  <select id="category" aria-label="위험예지훈련 분류"><option>전체</option><option selected>일상</option><option>MCC</option><option>3개월</option><option>6개월</option><option>1년</option><option>수전선로</option></select>
+</div>
 <div id="notice" role="alert" hidden></div>
-<div class="bar training-toolbar"><label class="field" for="category"><span>분류</span><select id="category"><option>전체</option><option selected>일상</option><option>MCC</option><option>3개월</option><option>6개월</option><option>1년</option><option>수전선로</option></select></label></div>
 <div class="table-wrap"><table><thead><tr><th scope="col">분류</th><th scope="col">위험예지훈련</th><th scope="col">사용 횟수</th></tr></thead><tbody id="items"></tbody></table></div>
 <div id="risk-selected"></div>
 </section>
@@ -175,38 +187,44 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 </div>
 <section id="tbm-generator" hidden aria-label="안전교육일지 생성기"></section>
 
-<dialog class="content-editor" id="content-editor-chooser" aria-labelledby="content-editor-chooser-heading">
-  <form method="dialog">
-    <h2 id="content-editor-chooser-heading">내용 수정</h2>
-    <div class="content-editor-choices">
-      <button type="submit" value="training">위험예지훈련</button>
-      <button type="submit" value="inspection">기간별 점검</button>
-      <button type="submit" value="misc">기타업무</button>
-    </div>
-    <div class="editor-actions"><button type="submit" value="">닫기</button></div>
-  </form>
-</dialog>
-<dialog class="content-editor" id="training-editor" aria-labelledby="training-editor-heading">
-<form id="training-edit-form">
-<h2 id="training-editor-heading">위험예지훈련 내용 수정</h2>
-<p class="editor-scope">갑조 · 을조 · 병조 공통</p>
-<label class="field" for="training-edit-item"><span>항목</span><select id="training-edit-item" required></select></label>
-<label class="field" for="training-edit-risk"><span>위험예지훈련 내용</span><textarea id="training-edit-risk" required maxlength="5000"></textarea></label>
-<label class="field" for="training-edit-rules"><span>작업 전 안전수칙</span><textarea id="training-edit-rules" required maxlength="10000"></textarea></label>
-<p class="editor-status" id="training-edit-status" role="status" aria-live="polite"></p>
-<div class="editor-actions"><button type="submit" id="save-training">저장</button><button type="button" id="close-training-editor">닫기</button></div>
+<dialog class="content-editor" id="catalog-editor" aria-labelledby="catalog-editor-heading">
+<header class="catalog-editor-header"><h2 id="catalog-editor-heading">내용 수정</h2><button type="button" id="close-catalog-editor" class="content-edit-button">닫기</button></header>
+<nav class="catalog-tabs" aria-label="수정 대상">
+  <button type="button" data-editor-kind="training" aria-pressed="true">위험예지훈련</button>
+  <button type="button" data-editor-kind="inspection" aria-pressed="false">기간별 점검</button>
+  <button type="button" data-editor-kind="misc" aria-pressed="false">기타업무</button>
+</nav>
+<section id="training-editor">
+<form id="training-edit-form" class="catalog-layout">
+<div class="catalog-sidebar">
+  <label class="field" for="training-edit-item"><span>위험예지훈련 목록</span><select id="training-edit-item" size="8"></select></label>
+  <button type="button" id="add-training" class="content-edit-button">+ 훈련 항목</button>
+</div>
+<div>
+  <label class="field" id="training-category-field" hidden><span>대제목 / 분류</span><input id="training-edit-category" list="training-categories" maxlength="80"><datalist id="training-categories"></datalist></label>
+  <label class="field" for="training-edit-risk"><span>위험예지훈련 내용</span><textarea id="training-edit-risk" required maxlength="5000"></textarea></label>
+  <label class="field" for="training-edit-rules"><span>작업 전 안전수칙</span><textarea id="training-edit-rules" required maxlength="10000"></textarea></label>
+  <p class="editor-status" id="training-edit-status" role="status" aria-live="polite"></p>
+  <div class="editor-actions"><button type="submit" id="save-training">저장</button></div>
+</div>
 </form>
-</dialog>
-<dialog class="content-editor" id="extra-content-editor" aria-labelledby="extra-editor-heading">
-<form id="extra-edit-form">
-<h2 id="extra-editor-heading"></h2><p class="editor-scope">갑조 · 을조 · 병조 공통</p>
-<label class="field" id="extra-group-field" for="extra-edit-group"><span>점검 종류</span><select id="extra-edit-group"></select></label>
-<label class="field" for="extra-edit-item"><span>항목</span><select id="extra-edit-item" required></select></label>
-<label class="field" for="extra-edit-content"><span id="extra-content-label">점검 내용</span><textarea id="extra-edit-content" required maxlength="5000"></textarea></label>
-<label class="field" id="extra-log-field" for="extra-edit-log"><span>업무일지 내용</span><textarea id="extra-edit-log" maxlength="10000"></textarea></label>
-<p class="editor-status" id="extra-edit-status" role="status" aria-live="polite"></p>
-<div class="editor-actions"><button type="submit" id="save-extra-content">저장</button><button type="button" id="close-extra-editor">닫기</button></div>
+</section>
+<section id="extra-content-editor" hidden>
+<form id="extra-edit-form" class="catalog-layout">
+<div class="catalog-sidebar">
+  <label class="field" id="extra-group-field" for="extra-edit-group"><span>대제목 / 점검 종류</span><select id="extra-edit-group"></select></label>
+  <label class="field" for="extra-edit-item"><span>항목 목록</span><select id="extra-edit-item" size="8"></select></label>
+  <div class="catalog-add-actions"><button type="button" id="add-extra-item" class="content-edit-button">+ 항목</button><button type="button" id="add-inspection-group" class="content-edit-button">+ 대제목</button></div>
+</div>
+<div>
+  <label class="field" id="extra-title-field" hidden><span>대제목</span><input id="extra-edit-title" maxlength="100"></label>
+  <label class="field" for="extra-edit-content"><span id="extra-content-label">점검 내용</span><textarea id="extra-edit-content" required maxlength="5000"></textarea></label>
+  <label class="field" id="extra-log-field" for="extra-edit-log"><span>업무일지 내용</span><textarea id="extra-edit-log" maxlength="10000"></textarea></label>
+  <p class="editor-status" id="extra-edit-status" role="status" aria-live="polite"></p>
+  <div class="editor-actions"><button type="submit" id="save-extra-content">저장</button></div>
+</div>
 </form>
+</section>
 </dialog>
 </main>
 <script>
@@ -319,14 +337,14 @@ let inspectionDateSave = null;
 let unsavedInspectionSettings = {};
 const inspectionStorageKey = 'jjya.inspection-periods:갑조';
 function validInspectionPeriods(periods) {
-  return Array.isArray(periods) && periods.length===INSPECTIONS.length &&
+  return Array.isArray(periods) && periods.length>=6 &&
     periods.every(period=>period && ['start','end'].every(key=>typeof period[key]==='string' && (!period[key] || /^\d{4}-\d{2}-\d{2}$/.test(period[key]))));
 }
 function loadLocalInspectionPeriods() {
   try {
     const stored = JSON.parse(localStorage.getItem(inspectionStorageKey));
     const periods = Array.isArray(stored) ? stored : stored?.periods;
-    if (validInspectionPeriods(periods)) periods.forEach((period,i)=>inspectionPeriods[i]={...period});
+    if (validInspectionPeriods(periods)) periods.slice(0,INSPECTIONS.length).forEach((period,i)=>inspectionPeriods[i]={...period});
   } catch (_) { /* Use the default settings when storage cannot be read. */ }
 }
 function saveInspectionSettings(index,change) {
@@ -392,7 +410,7 @@ function syncInspectionSelections(today, refreshText) {
     pausedInspectionSelections = paused;
   }
 }
-const inspectionGroups = INSPECTIONS.map((_,i) => {
+function createInspectionGroup(i) {
   const [group,panel] = inspectionGroupTemplate.content.cloneNode(true).children;
   group.dataset.inspectionGroup = i;
   const title = group.querySelector('.inspection-choice span');
@@ -438,7 +456,8 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
   inspectionOptions.append(group);
   document.querySelector('#inspection-panels').append(panel);
   return {group,title,deadline,periodStatus,table,body,dates,resetDates,cardTitle,panel,selection,selectionText,removeSelection};
-});
+}
+const inspectionGroups = INSPECTIONS.map((_,i)=>createInspectionGroup(i));
 function renderInspections(refreshText = false) {
   renderedInspectionDate = inspectionToday();
   if (!busy) syncInspectionSelections(renderedInspectionDate,refreshText);
@@ -748,15 +767,25 @@ function validState(state) {
 }
 function validateCatalog(data) {
   if (!data || !Array.isArray(data.training) || !Array.isArray(data.inspections) || !Array.isArray(data.misc)) throw new Error('INVALID_CATALOG');
-  if (data.training.length!==DATA.length || data.inspections.length!==INSPECTIONS.length || ![6,7].includes(data.misc.length)) throw new Error('INVALID_CATALOG');
-  if (!data.training.every((item,i)=>Array.isArray(item)&&item.length===4&&item[0]===DATA[i][0]&&item.slice(1).every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
-  if (!data.inspections.every((group,i)=>Array.isArray(group)&&group.length===3&&typeof group[0]==='string'&&typeof group[1]==='string'&&Array.isArray(group[2])&&group[2].length===INSPECTIONS[i][2].length&&group[2].every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
-  if (!data.misc.every(item=>Array.isArray(item)&&item.length===2&&item.every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
+  if (!data.training.every((item,i)=>Array.isArray(item)&&item.length===4&&Number.isInteger(item[0])&&item[0]>0&&(!i||item[0]>data.training[i-1][0])&&item.slice(1).every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
+  if (!data.inspections.every(group=>Array.isArray(group)&&group.length===3&&typeof group[0]==='string'&&group[0].trim()&&typeof group[1]==='string'&&Array.isArray(group[2])&&group[2].every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
+  if (data.training.length<23 || data.inspections.length<6 || data.misc.length<6 || !data.misc.every(item=>Array.isArray(item)&&item.length===2&&item.every(v=>typeof v==='string'&&v.trim()))) throw new Error('INVALID_CATALOG');
 }
 function applyCatalog(data) {
   validateCatalog(data);
+  if(pending&&!pending.riskText) pending.riskText=DATA.find(item=>item[0]===pending.id)?.[2];
   DATA.splice(0,DATA.length,...data.training);
+  const selectedCategory = category.value;
+  const categories = new Set([...category.options].map(option=>option.value));
+  DATA.forEach(item=>item[1].split(',').forEach(name=>{
+    if (!categories.has(name)) {category.append(new Option(name,name));categories.add(name);}
+  }));
+  category.value = selectedCategory;
   INSPECTIONS.splice(0,INSPECTIONS.length,...data.inspections);
+  while (inspectionGroups.length<INSPECTIONS.length) {
+    inspectionPeriods.push({start:'',end:''});
+    inspectionGroups.push(createInspectionGroup(inspectionGroups.length));
+  }
   MISC_TASKS.splice(0,MISC_TASKS.length,...data.misc, ...(data.misc.length===6 ? [[...DEFAULT_OFFICE_TASK]] : []));
   buildMisc(); render(); renderInspections();
   document.dispatchEvent(new CustomEvent('jjya:catalog-updated'));
@@ -769,11 +798,11 @@ function restoreLog(log, periods) {
   pending={...state.pending,riskText:state.pending.riskText || (previousRiskLine ? previousRiskLine.slice('* 위험예지훈련 실시('.length,-1) : DATA.find(item=>item[0]===state.pending.id)[2]),countedInspections:new Set()};
   inspectionSelections={...state.inspectionSelections};appliedInspections={...state.appliedInspections};
   pausedInspectionSelections={...state.pausedInspectionSelections};
-  periods.forEach((period,i)=>inspectionPeriods[i]={...period});
+  periods.slice(0,INSPECTIONS.length).forEach((period,i)=>inspectionPeriods[i]={...period});
   miscSelections=new Set(state.miscSelections);insertedInspection=state.insertedInspection;insertedMisc=state.insertedMisc;insertedOffice=state.insertedOffice || '';
   activeLogId=log.id;activeLogVersion=log.version;output.value=log.body;dirty=false;
   const datesChanged = Object.keys(inspectionSelections).some(i=>
-    ['start','end'].some(key=>periods[i][key]!==state.inspectionPeriods[i][key]));
+    ['start','end'].some(key=>periods[i]?.[key]!==state.inspectionPeriods[i]?.[key]));
   render();renderInspections(datesChanged);renderMisc();copyButton.disabled=false;status.textContent='';
   setLastCopied(log.updated_at);
 }
@@ -806,13 +835,13 @@ async function loadTeam(team) {
   const legacy = !validInspectionPeriods(dateSettings?.periods)
     ? (team==='갑조' ? copied : await shared.latestCopy('갑조'))?.state : null;
   const savedPeriods = validInspectionPeriods(dateSettings?.periods) ? dateSettings.periods : legacy?.inspectionPeriods;
-  const periods = (validInspectionPeriods(savedPeriods) ? savedPeriods : INSPECTIONS.map(()=>({start:'',end:''})))
-    .map((period,i)=>({...period,...unsavedInspectionSettings[i]?.dates}));
+  const periods = snapshot.catalog.data.inspections.map((_,i)=>
+    ({start:'',end:'',...(validInspectionPeriods(savedPeriods) ? savedPeriods[i] : null),...unsavedInspectionSettings[i]?.dates}));
   applyCatalog(snapshot.catalog.data);
   activeTeam=team;counts=snapshot.counts;countEditOrders.clear();resetTeamSelection();
   if(draft){restoreLog(draft,periods);dirty=true;setLastCopied(copied?.updated_at);}
   else if(copied)restoreLog(copied,periods);
-  else periods.forEach((period,i)=>inspectionPeriods[i]={...period});
+  else periods.slice(0,INSPECTIONS.length).forEach((period,i)=>inspectionPeriods[i]={...period});
   if(Object.keys(unsavedInspectionSettings).length) inspectionSaveStatus.textContent = '저장되지 않은 점검 설정이 있습니다. 다시 변경해 주세요.';
   render();renderInspections();
   try{localStorage.setItem('jjya.last-team',team);}catch(_){}
@@ -834,141 +863,196 @@ document.querySelectorAll('[data-team]').forEach(button=>button.addEventListener
   }
 }));
 updateTeamTabs();
-const trainingEditor=document.querySelector('#training-editor');
-const trainingEditSelect=document.querySelector('#training-edit-item');
-const trainingEditRisk=document.querySelector('#training-edit-risk');
-const trainingEditRules=document.querySelector('#training-edit-rules');
-const trainingEditStatus=document.querySelector('#training-edit-status');
-let trainingOriginals=[],trainingSaving=false;
-const trainingDrafts=new Map();
-function showTrainingFields(){
-  const id=Number(trainingEditSelect.value);
-  const original=trainingOriginals.find(item=>item[0]===id);
-  const draft=trainingDrafts.get(id);
-  trainingEditRisk.value=draft?.riskText ?? original[2];trainingEditRules.value=draft?.safetyRules ?? original[3];trainingEditStatus.textContent='';
+const catalogEditor = document.querySelector('#catalog-editor');
+const editorTabs = [...catalogEditor.querySelectorAll('[data-editor-kind]')];
+const trainingEditor = document.querySelector('#training-editor');
+const trainingEditSelect = document.querySelector('#training-edit-item');
+const trainingEditRisk = document.querySelector('#training-edit-risk');
+const trainingEditRules = document.querySelector('#training-edit-rules');
+const trainingEditStatus = document.querySelector('#training-edit-status');
+const trainingCategoryField = document.querySelector('#training-category-field');
+const trainingCategory = document.querySelector('#training-edit-category');
+const extraEditor = document.querySelector('#extra-content-editor');
+const extraGroup = document.querySelector('#extra-edit-group');
+const extraItem = document.querySelector('#extra-edit-item');
+const extraTitleField = document.querySelector('#extra-title-field');
+const extraTitle = document.querySelector('#extra-edit-title');
+const extraContent = document.querySelector('#extra-edit-content');
+const extraLog = document.querySelector('#extra-edit-log');
+const extraStatus = document.querySelector('#extra-edit-status');
+let editorKind = 'training', editorCatalog, editorSaving = false;
+const editorDrafts = new Map();
+const extraKey = () => `${editorKind}:${extraGroup.value}:${extraItem.value}`;
+
+function showTrainingFields() {
+  const id = Number(trainingEditSelect.value);
+  const original = editorCatalog.data.training.find(item=>item[0]===id);
+  const draft = editorDrafts.get(`training:${id}`);
+  trainingCategoryField.hidden = Boolean(original);
+  trainingCategory.required = !original;
+  trainingCategory.value = draft?.category ?? (category.value==='전체' ? '' : category.value);
+  trainingEditRisk.value = draft?.title ?? original?.[2] ?? '';
+  trainingEditRules.value = draft?.detail ?? original?.[3] ?? '';
+  trainingEditStatus.textContent = '';
 }
-[trainingEditRisk,trainingEditRules].forEach(input=>input.addEventListener('input',()=>{
-  trainingDrafts.set(Number(trainingEditSelect.value),{riskText:trainingEditRisk.value,safetyRules:trainingEditRules.value});
-}));
-trainingEditSelect.addEventListener('change',showTrainingFields);
-function openTrainingEditor(){
-  cloudAction(async()=>{
-    const catalog=await shared.readCatalog({force:true});validateCatalog(catalog.data);
-    trainingOriginals=structuredClone(catalog.data.training);trainingDrafts.clear();trainingEditSelect.replaceChildren();
-    trainingOriginals.forEach(item=>{
-      const option=document.createElement('option');option.value=item[0];option.textContent=`${item[0]}. ${item[2]} (${item[1]})`;trainingEditSelect.append(option);
-    });
-    const preferred=pending?.id ?? DATA.find(item=>category.value==='전체'||item[1].split(',').includes(category.value))?.[0];
-    if(preferred)trainingEditSelect.value=preferred;
-    showTrainingFields();trainingEditor.showModal();
-  });
+function showExtraFields() {
+  const index = Number(extraItem.value), group = Number(extraGroup.value);
+  const draft = editorDrafts.get(extraKey());
+  const isMisc = editorKind==='misc';
+  const newHeading = index===-2;
+  const miscItem = editorCatalog.data.misc[index] ?? (index===OFFICE_TASK_INDEX ? DEFAULT_OFFICE_TASK : null);
+  extraTitleField.hidden = !newHeading;
+  extraTitle.required = newHeading;
+  extraTitle.value = draft?.title ?? '';
+  extraContent.value = draft?.content ?? (isMisc ? miscItem?.[0] : editorCatalog.data.inspections[group]?.[2][index]) ?? '';
+  extraLog.value = draft?.log ?? (isMisc ? miscItem?.[1] : '') ?? '';
+  extraStatus.textContent = '';
 }
-document.querySelector('#close-training-editor').addEventListener('click',()=>{if(!trainingSaving)trainingEditor.close();});
-trainingEditor.addEventListener('cancel',event=>{if(trainingSaving)event.preventDefault();});
-document.querySelector('#training-edit-form').addEventListener('submit',async event=>{
-  event.preventDefault();if(trainingSaving)return;
-  const original=trainingOriginals.find(item=>item[0]===Number(trainingEditSelect.value));
-  const riskText=trainingEditRisk.value.trim(),safetyRules=trainingEditRules.value.trim();
-  if(!riskText||!safetyRules){trainingEditStatus.textContent='내용과 안전수칙을 입력하세요.';return;}
-  trainingSaving=true;
-  const controls=[...trainingEditor.querySelectorAll('button,select,textarea')];controls.forEach(control=>control.disabled=true);
-  trainingEditStatus.textContent='저장 중…';
-  try{
-    const saved=await shared.updateTraining({id:original[0],riskText:original[2],safetyRules:original[3]},riskText,safetyRules);
-    const item=DATA.find(item=>item[0]===saved.id);
-    if(pending?.id===saved.id&&!pending.riskText)pending.riskText=item[2];
-    item[2]=saved.risk_text;item[3]=saved.safety_rules;
-    original[2]=saved.risk_text;original[3]=saved.safety_rules;trainingDrafts.delete(saved.id);
-    trainingEditRisk.value=saved.risk_text;trainingEditRules.value=saved.safety_rules;
-    trainingEditSelect.selectedOptions[0].textContent=`${original[0]}. ${original[2]} (${original[1]})`;
-    render();document.dispatchEvent(new CustomEvent('jjya:catalog-updated'));trainingEditStatus.textContent='세 조 공통으로 저장했습니다. 새로 생성하는 일지에 적용됩니다.';
-  }catch(error){trainingEditStatus.textContent=friendlyError(error,'내용을 저장하지 못했습니다.');}
-  finally{trainingSaving=false;controls.forEach(control=>control.disabled=false);}
-});
-const extraEditor=document.querySelector('#extra-content-editor');
-const extraGroup=document.querySelector('#extra-edit-group');
-const extraItem=document.querySelector('#extra-edit-item');
-const extraContent=document.querySelector('#extra-edit-content');
-const extraLog=document.querySelector('#extra-edit-log');
-const extraStatus=document.querySelector('#extra-edit-status');
-let extraKind='',extraCatalog=null,extraSaving=false;
-const extraDrafts=new Map();
-const extraDraftKey=()=>`${extraKind}:${extraGroup.value}:${extraItem.value}`;
-function showExtraFields(){
-  const index=Number(extraItem.value),group=Number(extraGroup.value);
-  const draft=extraDrafts.get(extraDraftKey());
-  extraContent.value=draft?.content ?? (extraKind==='inspection'?extraCatalog.inspections[group][2][index]:extraCatalog.misc[index][0]);
-  extraLog.value=draft?.log ?? (extraKind==='misc'?extraCatalog.misc[index][1]:'');
-  extraStatus.textContent='';
-}
-function fillExtraItems(preferred){
+function populateExtraItems(preferred) {
   extraItem.replaceChildren();
-  if(extraKind==='inspection'){
-    extraCatalog.inspections[Number(extraGroup.value)][2].forEach((text,index)=>{
-      const option=document.createElement('option');option.value=index;option.textContent=`${index+1}. ${text}`;extraItem.append(option);
-    });
-  }else{
-    miscDisplayOrder().forEach((index,position)=>{
-      const option=document.createElement('option');option.value=index;option.textContent=`${position+1}. ${extraCatalog.misc[index][0]}`;extraItem.append(option);
-    });
+  if (editorKind==='inspection') {
+    const entries = editorCatalog.data.inspections[Number(extraGroup.value)]?.[2] ?? [];
+    entries.forEach((text,i)=>extraItem.append(new Option(`${i+1}. ${text}`,i)));
+  } else {
+    const indices = editorCatalog.data.misc.map((_,i)=>i);
+    const order = [OFFICE_TASK_INDEX,...indices.filter(i=>i!==OFFICE_TASK_INDEX)];
+    order.forEach((i,pos)=>extraItem.append(new Option(`${pos+1}. ${editorCatalog.data.misc[i]?.[0] ?? DEFAULT_OFFICE_TASK[0]}`,i)));
   }
-  if(preferred!==undefined && [...extraItem.options].some(option=>option.value===String(preferred)))extraItem.value=preferred;
+  extraItem.selectedIndex = 0;
+  if ([...extraItem.options].some(option=>option.value===String(preferred))) extraItem.value=preferred;
   showExtraFields();
 }
-async function openExtraEditor(kind){
-  await cloudAction(async()=>{
-    const catalog=await shared.readCatalog({force:true});validateCatalog(catalog.data);
-    extraKind=kind;extraCatalog=structuredClone(catalog.data);extraDrafts.clear();
-    if(extraCatalog.misc.length===6)extraCatalog.misc.push([...DEFAULT_OFFICE_TASK]);
-    document.querySelector('#extra-editor-heading').textContent=kind==='inspection'?'기간별 안전점검 내용 수정':'기타업무 내용 수정';
-    document.querySelector('#extra-group-field').hidden=kind!=='inspection';
-    document.querySelector('#extra-log-field').hidden=kind!=='misc';extraLog.required=kind==='misc';
-    document.querySelector('#extra-content-label').textContent=kind==='inspection'?'점검 내용':'업무 이름';
-    extraGroup.replaceChildren();extraCatalog.inspections.forEach(([title],i)=>{
-      const option=document.createElement('option');option.value=i;option.textContent=title;extraGroup.append(option);
-    });
-    extraGroup.value=enabledInspections.values().next().value ?? 0;
-    fillExtraItems(kind==='inspection'?inspectionSelections[Number(extraGroup.value)]:[...miscSelections][0]);
-    extraEditor.showModal();
-  });
+function showEditorKind(kind, preferred = {}) {
+  editorKind = kind;
+  trainingEditor.hidden = kind!=='training';
+  extraEditor.hidden = kind==='training';
+  editorTabs.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.editorKind===kind)));
+  if (kind==='training') {
+    trainingEditSelect.replaceChildren(...editorCatalog.data.training.map(([id,group,title])=>new Option(`${id}. ${title} (${group})`,id)));
+    trainingEditSelect.selectedIndex = 0;
+    const id = preferred.item ?? pending?.id ?? DATA.find(item=>category.value==='전체'||item[1].split(',').includes(category.value))?.[0];
+    if (id) trainingEditSelect.value=id;
+    document.querySelector('#training-categories').replaceChildren(...[...category.options].filter(option=>option.value!=='전체').map(option=>new Option(option.value)));
+    showTrainingFields();
+    return;
+  }
+  const isMisc = kind==='misc';
+  document.querySelector('#extra-group-field').hidden = isMisc;
+  document.querySelector('#add-inspection-group').hidden = isMisc;
+  document.querySelector('#extra-log-field').hidden = !isMisc;
+  extraLog.required = isMisc;
+  document.querySelector('#extra-content-label').textContent = isMisc ? '대제목 / 업무 이름' : '세부 점검 내용';
+  extraGroup.replaceChildren(...editorCatalog.data.inspections.map(([title],i)=>new Option(title,i)));
+  extraGroup.value = preferred.group ?? enabledInspections.values().next().value ?? 0;
+  populateExtraItems(preferred.item ?? (isMisc ? [...miscSelections][0] : inspectionSelections[Number(extraGroup.value)]));
 }
-const contentEditorChooser = document.querySelector('#content-editor-chooser');
+function selectNewEntry(select,value,text) {
+  if (![...select.options].some(option=>option.value===String(value))) select.prepend(new Option(text,value));
+  select.value = value;
+}
 document.querySelector('#edit-content').addEventListener('click', () => {
   if(!shared?.enabled){cloudMessage('공통 내용 수정은 DB 연결 상태에서 사용할 수 있습니다.');return;}
-  contentEditorChooser.returnValue = '';
-  contentEditorChooser.showModal();
+  cloudAction(async()=>{
+    editorCatalog = await shared.readExpandedCatalog({force:true});
+    validateCatalog(editorCatalog.data);
+    editorDrafts.clear();
+    showEditorKind('training');
+    catalogEditor.showModal();
+  });
 });
-contentEditorChooser.addEventListener('close', () => {
-  const kind = contentEditorChooser.returnValue;
-  if (kind === 'training') openTrainingEditor();
-  if (kind === 'inspection' || kind === 'misc') openExtraEditor(kind);
+editorTabs.forEach(button=>button.addEventListener('click',()=>showEditorKind(button.dataset.editorKind)));
+document.querySelector('#close-catalog-editor').addEventListener('click',()=>{if(!editorSaving)catalogEditor.close();});
+catalogEditor.addEventListener('cancel',event=>{if(editorSaving)event.preventDefault();});
+trainingEditSelect.addEventListener('change',showTrainingFields);
+extraGroup.addEventListener('change',()=>populateExtraItems());
+extraItem.addEventListener('change',showExtraFields);
+[trainingCategory,trainingEditRisk,trainingEditRules].forEach(input=>input.addEventListener('input',()=>{
+  editorDrafts.set(`training:${trainingEditSelect.value}`,{category:trainingCategory.value,title:trainingEditRisk.value,detail:trainingEditRules.value});
+}));
+[extraTitle,extraContent,extraLog].forEach(input=>input.addEventListener('input',()=>{
+  editorDrafts.set(extraKey(),{title:extraTitle.value,content:extraContent.value,log:extraLog.value});
+}));
+document.querySelector('#add-training').addEventListener('click',()=>{
+  selectNewEntry(trainingEditSelect,-1,'새 훈련 항목');
+  showTrainingFields();
+  trainingCategory.focus();
 });
-extraGroup.addEventListener('change',()=>fillExtraItems());extraItem.addEventListener('change',showExtraFields);
-[extraContent,extraLog].forEach(input=>input.addEventListener('input',()=>extraDrafts.set(extraDraftKey(),{content:extraContent.value,log:extraLog.value})));
-document.querySelector('#close-extra-editor').addEventListener('click',()=>{if(!extraSaving)extraEditor.close();});
-extraEditor.addEventListener('cancel',event=>{if(extraSaving)event.preventDefault();});
-document.querySelector('#extra-edit-form').addEventListener('submit',async event=>{
-  event.preventDefault();if(extraSaving)return;
-  const index=Number(extraItem.value),group=Number(extraGroup.value);
-  const content=extraContent.value.trim(),log=extraLog.value.trim();
-  if(!content||(extraKind==='misc'&&!log)){extraStatus.textContent='내용을 입력하세요.';return;}
-  extraSaving=true;
-  const controls=[...extraEditor.querySelectorAll('button,select,textarea')];controls.forEach(control=>control.disabled=true);extraStatus.textContent='저장 중…';
-  try{
-    if(extraKind==='inspection'){
-      const saved=await shared.updateInspection({typeIndex:group,itemIndex:index,content:extraCatalog.inspections[group][2][index]},content);
-      INSPECTIONS[group][2][index]=saved.content;extraCatalog.inspections[group][2][index]=saved.content;extraContent.value=saved.content;
-      extraItem.selectedOptions[0].textContent=`${index+1}. ${saved.content}`;renderInspections();
-    }else{
-      const original=extraCatalog.misc[index];
-      const saved=await shared.updateMisc({index,title:original[0],logText:original[1]},content,log);
-      MISC_TASKS[index]=[saved.title,saved.logText];extraCatalog.misc[index]=[saved.title,saved.logText];
-      extraContent.value=saved.title;extraLog.value=saved.logText;
-      extraItem.selectedOptions[0].textContent=`${miscDisplayOrder().indexOf(index)+1}. ${saved.title}`;buildMisc();
+document.querySelector('#add-extra-item').addEventListener('click',()=>{
+  selectNewEntry(extraItem,-1,'새 항목');
+  showExtraFields();
+  extraContent.focus();
+});
+document.querySelector('#add-inspection-group').addEventListener('click',()=>{
+  selectNewEntry(extraItem,-2,'새 대제목과 첫 항목');
+  showExtraFields();
+  extraTitle.focus();
+});
+async function saveEditorContent(status, draftKey, update) {
+  if (editorSaving) return;
+  editorSaving = true;
+  const controls = [...catalogEditor.querySelectorAll('button,input,select,textarea')];
+  controls.forEach(control=>control.disabled=true);
+  status.textContent = '저장 중…';
+  try {
+    const selection = await update();
+    editorCatalog = await shared.readExpandedCatalog({force:true});
+    applyCatalog(editorCatalog.data);
+    editorDrafts.delete(draftKey);
+    showEditorKind(editorKind,selection);
+    status.textContent = '세 조 공통으로 저장했습니다. 새로 생성하는 일지에 적용됩니다.';
+  } catch(error) {
+    status.textContent = friendlyError(error,'내용을 저장하지 못했습니다.');
+  } finally {
+    editorSaving = false;
+    controls.forEach(control=>control.disabled=false);
+  }
+}
+document.querySelector('#training-edit-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const id = Number(trainingEditSelect.value);
+  const title = trainingEditRisk.value.trim(), detail = trainingEditRules.value.trim();
+  const categories = trainingCategory.value.split(',').map(value=>value.trim()).filter(Boolean).join(',');
+  if(!title||!detail||(id===-1&&(!categories||categories.split(',').includes('전체')))){
+    trainingEditStatus.textContent='분류와 훈련 내용, 안전수칙을 확인해 주세요.';
+    return;
+  }
+  saveEditorContent(trainingEditStatus,`training:${id}`,async()=>{
+    if (id===-1) return shared.addCatalogContent('training',{categories,title,detail});
+    const original=editorCatalog.data.training.find(row=>row[0]===id);
+    if(editorCatalog.base.training.some(row=>row[0]===id)) {
+      await shared.updateTraining({id,riskText:original[2],safetyRules:original[3]},title,detail);
+    } else {
+      await shared.updateAddedContent('training',{item:id,original:original.slice(2),next:[title,detail]});
     }
-    extraDrafts.delete(extraDraftKey());extraStatus.textContent='세 조 공통으로 저장했습니다. 새로 생성하는 일지에 적용됩니다.';
-  }catch(error){extraStatus.textContent=friendlyError(error,'내용을 저장하지 못했습니다.');}
-  finally{extraSaving=false;controls.forEach(control=>control.disabled=false);}
+    return {item:id};
+  });
+});
+document.querySelector('#extra-edit-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const index = Number(extraItem.value), group = Number(extraGroup.value);
+  const content = extraContent.value.trim(), log = extraLog.value.trim(), title = extraTitle.value.trim();
+  const isMisc = editorKind==='misc';
+  if(!content||(isMisc&&!log)||(index===-2&&!title)){
+    extraStatus.textContent='대제목과 세부 내용을 확인해 주세요.';
+    return;
+  }
+  saveEditorContent(extraStatus,extraKey(),async()=>{
+    if (index===-2) return shared.addCatalogContent('group',{title,detail:content});
+    if (index===-1) return shared.addCatalogContent(editorKind,{group,title:content,detail:isMisc ? log : content});
+    if (isMisc) {
+      const original=editorCatalog.data.misc[index] ?? DEFAULT_OFFICE_TASK;
+      if(index<=OFFICE_TASK_INDEX) await shared.updateMisc({index,title:original[0],logText:original[1]},content,log);
+      else await shared.updateAddedContent('misc',{item:index,original,next:[content,log]});
+    } else {
+      const original=editorCatalog.data.inspections[group][2][index];
+      if(index<(editorCatalog.base.inspections[group]?.[2].length ?? 0)) {
+        await shared.updateInspection({typeIndex:group,itemIndex:index,content:original},content);
+      } else {
+        await shared.updateAddedContent('inspection',{group,item:index,original,next:content});
+      }
+    }
+    return {group,item:index};
+  });
 });
 window.getTbmRiskCatalog = () => DATA.map(item=>({id:item[0],category:item[1],risk:item[2],rules:item[3]}));
 workspace.addEventListener('input',event=>{if(shared?.enabled&&!event.target.matches('#inspections input[type=date]'))dirty=true;});

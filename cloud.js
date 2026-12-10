@@ -67,6 +67,26 @@
   const CATALOG_TTL = 60000;
   let catalogFetchedAt = 0;
   // Reuse the original 갑조 settings record as the common schedule without creating copy events.
+  const addedContentId = '6aa70290-8e1b-48d9-9d96-41b904b2c837';
+  const emptyAddedContent = () => ({training:[],groups:[],details:{},misc:[]});
+  async function readAddedContent() {
+    const [record] = await db(`work_logs?select=version,state&id=eq.${addedContentId}`);
+    if (!record) return {version:0,data:emptyAddedContent()};
+    if (record.state?.kind !== 'added-catalog-content') throw new Error('INVALID_CATALOG');
+    return {version:record.version,data:record.state.data};
+  }
+  async function changeAddedContent(store, change) {
+    for (let attempt=0; attempt<4; attempt++) {
+      const {version,data} = await readAddedContent();
+      const result = change(data);
+      try {
+        await store.save({id:addedContentId,version,body:'추가 점검 내용',state:{kind:'added-catalog-content',data}});
+        return result;
+      } catch (error) {
+        if (!error.message?.includes('VERSION_CONFLICT') || attempt===3) throw error;
+      }
+    }
+  }
   const inspectionSettingsId = 'ac7111c5-86c4-477e-9b72-24b50fb85f11';
   const validTeam = team => { if(!['갑조','을조','병조'].includes(team)) throw new Error('INVALID_TEAM'); };
   async function saveCatalogEntry(store,read,write,original,next) {
@@ -102,7 +122,7 @@
     async user() { if (!session) return null; return request('/auth/v1/user', {token:await token()}); },
     async snapshot(team = '갑조') {
       const [catalog, counts, copied] = await Promise.all([
-        this.readCatalog(),
+        this.readExpandedCatalog(),
         this.counts(team),
         this.latestCopy(team)
       ]);
@@ -123,6 +143,72 @@
         }
       })();
       try{return await catalogPromise;}catch(error){catalogPromise=null;throw error;}
+    },
+    async readExpandedCatalog({force = false} = {}) {
+      const [{data:base}, {data:added}] = await Promise.all([this.readCatalog({force}),readAddedContent()]);
+      const office = ['서무업무','* 분소행정업무처리'];
+      const inspections = [...base.inspections,...added.groups].map(([name,period,items],i)=>
+        [name,period,[...items,...(added.details[i] ?? [])]]);
+      return {base,data:{
+        training:[...base.training,...added.training],
+        inspections,
+        misc:[...base.misc,...(base.misc.length===6 && added.misc.length ? [office] : []),...added.misc]
+      }};
+    },
+    async addCatalogContent(kind, {group,title,detail,categories}) {
+      const {data:base} = await this.readCatalog({force:true});
+      return changeAddedContent(this, data => {
+        if (kind==='training') {
+          const id = Math.max(...base.training.map(item=>item[0]),...data.training.map(item=>item[0]))+1;
+          data.training.push([id,categories,title,detail]);
+          return {item:id};
+        }
+        if (kind==='group') {
+          data.groups.push([title,'',[detail]]);
+          return {group:base.inspections.length+data.groups.length-1,item:0};
+        }
+        if (kind==='inspection') {
+          const items = (base.inspections[group] ?? data.groups[group-base.inspections.length])?.[2];
+          if (!items) throw new Error('CONTENT_VERSION_CONFLICT');
+          const details = data.details[group] ??= [];
+          details.push(detail);
+          return {group,item:items.length+details.length-1};
+        }
+        if (kind==='misc') {
+          data.misc.push([title,detail]);
+          return {item:7+data.misc.length-1};
+        }
+        throw new Error('INVALID_CATALOG');
+      });
+    },
+    async updateAddedContent(kind, {group,item,original,next}) {
+      const {data:base} = await this.readCatalog({force:true});
+      return changeAddedContent(this, data => {
+        let items, index, current;
+        if (kind==='training') {
+          items = data.training;
+          index = items.findIndex(row=>row[0]===item);
+          current = items[index]?.slice(2);
+        } else if (kind==='misc') {
+          items = data.misc;
+          index = item-7;
+          current = items[index];
+        } else {
+          const baseGroup = base.inspections[group] ?? data.groups[group-base.inspections.length];
+          if (item<baseGroup[2].length) {
+            items = baseGroup[2];
+            index = item;
+          } else {
+            items = data.details[group];
+            index = item-baseGroup[2].length;
+          }
+          current = items?.[index];
+        }
+        if (JSON.stringify(current)!==JSON.stringify(original) && JSON.stringify(current)!==JSON.stringify(next)) {
+          throw new Error('CONTENT_VERSION_CONFLICT');
+        }
+        items[index] = kind==='training' ? [...items[index].slice(0,2),...next] : next;
+      });
     },
     async latestCopy(team = '갑조') {
       validTeam(team);
@@ -198,7 +284,8 @@
     async saveInspectionPeriods(initial, changes) {
       for (let attempt=0; attempt<4; attempt++) {
         const saved = await this.readInspectionPeriods();
-        const periods = (saved?.periods ?? initial.periods).map((period,i)=>({...period,...changes[i]?.dates}));
+        const periods = Array.from({length:Math.max(saved?.periods.length ?? 0,initial.periods.length)},(_,i)=>
+          ({...initial.periods[i],...saved?.periods[i],...changes[i]?.dates}));
         try {
           await this.save({
             team:'갑조',id:inspectionSettingsId,version:saved?.version ?? 0,

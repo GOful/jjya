@@ -23,6 +23,7 @@ function client({stored=true,failCatalog=false,revoked=false,saveConflict=false}
       if(fail){fail=false;status=500;result={message:'temporary failure'};}
       else result={version:catalogVersion,data:catalogData};
     }else if(path==='/rest/v1/rpc/team_usage_counts')result={[body.p_team]:calls.length};
+    else if(path.startsWith('/rest/v1/work_logs?select=version,state&id=eq.'))result=[];
     else if(path==='/rest/v1/rpc/latest_team_copy')result={id:body.p_team,version:calls.length};
     else if(path==='/rest/v1/rpc/save_app_catalog'){
       if(saveConflict){status=400;result={code:'P0001',message:'VERSION_CONFLICT'};}
@@ -37,14 +38,14 @@ function client({stored=true,failCatalog=false,revoked=false,saveConflict=false}
 test('valid sessions avoid an auth round trip; snapshot reads run in parallel',async()=>{
   const c=client();assert.equal((await c.api.start()).id,'test-user');assert.equal(c.calls.length,0);
   const snapshot=await c.api.snapshot('갑조');
-  assert.equal(c.calls.length,3);assert.equal(c.peak(),3);assert.equal(snapshot.copied.id,'갑조');
+  assert.equal(c.calls.length,4);assert.equal(c.peak(),4);assert.equal(snapshot.copied.id,'갑조');
 });
 test('catalog requests coalesce and cache, but team counts/copies are always fresh',async()=>{
   const c=client();await c.api.start();
   const [first,second]=await Promise.all([c.api.snapshot('갑조'),c.api.snapshot('을조')]);
   assert.equal(c.calls.filter(call=>call.path.endsWith('/get_app_catalog')).length,1);
   assert.equal(first.copied.id,'갑조');assert.equal(second.copied.id,'을조');
-  const before=c.calls.length;await c.api.snapshot('갑조');assert.equal(c.calls.length-before,2);
+  const before=c.calls.length;await c.api.snapshot('갑조');assert.equal(c.calls.length-before,3);
   assert.equal(c.calls.filter(call=>call.path.endsWith('/team_usage_counts')).length,3);
   assert.equal(c.calls.filter(call=>call.path.endsWith('/latest_team_copy')).length,3);
 });
