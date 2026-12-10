@@ -66,49 +66,68 @@
   let teamsReady = false, catalogPromise = null;
   const CATALOG_TTL = 60000;
   let catalogFetchedAt = 0;
-  // Reuse the original 갑조 settings record as the common schedule without creating copy events.
+  // Shared settings and extra catalog entries are independent of copied logs.
   const addedContentId = '6aa70290-8e1b-48d9-9d96-41b904b2c837';
+  const inspectionSettingsId = 'ac7111c5-86c4-477e-9b72-24b50fb85f11';
   const emptyAddedContent = () => ({training:[],groups:[],details:{},misc:[],deleted:[]});
-  async function readAddedContent() {
-    const [record] = await db(`work_logs?select=version,state&id=eq.${addedContentId}`);
+  const settingsRecords = new Map();
+  let settingsRead = null;
+  async function readSettings(force = false) {
+    if (settingsRead) return settingsRead;
+    if (!force && settingsRecords.size===2) return;
+    const ids = [addedContentId,inspectionSettingsId];
+    settingsRead = db(`work_logs?select=id,version,state&id=in.(${ids.join(',')})`).then(rows=>{
+      ids.forEach(id=>{
+        const record = rows.find(row=>row.id===id) ?? null;
+        // A read started before a save may return after the write has completed.
+        if ((record?.version ?? 0)>=(settingsRecords.get(id)?.version ?? 0)) settingsRecords.set(id,record);
+      });
+    }).finally(()=>{settingsRead=null;});
+    return settingsRead;
+  }
+  async function readAddedContent(force = false) {
+    await readSettings(force);
+    const record = settingsRecords.get(addedContentId);
     if (!record) return {version:0,data:emptyAddedContent()};
     if (record.state?.kind !== 'added-catalog-content') throw new Error('INVALID_CATALOG');
-    return {version:record.version,data:record.state.data};
+    return {version:record.version,data:JSON.parse(JSON.stringify(record.state.data))};
   }
   async function changeAddedContent(store, change) {
     for (let attempt=0; attempt<4; attempt++) {
-      const {version,data} = await readAddedContent();
+      const {version,data} = await readAddedContent(attempt>0);
       const result = change(data);
       try {
-        await store.save({id:addedContentId,version,body:'추가 점검 내용',state:{kind:'added-catalog-content',data}});
+        const state = {kind:'added-catalog-content',data};
+        const saved = await store.save({id:addedContentId,version,body:'추가 점검 내용',state});
+        settingsRecords.set(addedContentId,{version:saved.version,state});
         return result;
       } catch (error) {
         if (!error.message?.includes('VERSION_CONFLICT') || attempt===3) throw error;
       }
     }
   }
-  const inspectionSettingsId = 'ac7111c5-86c4-477e-9b72-24b50fb85f11';
   const validTeam = team => { if(!['갑조','을조','병조'].includes(team)) throw new Error('INVALID_TEAM'); };
   async function saveCatalogEntry(store,read,write,original,next) {
-    const catalog=await store.readCatalog({force:true});
-    const item=read(catalog.data);
-    if(item===undefined)throw new Error('CONTENT_VERSION_CONFLICT');
     const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-    if(!equal(item,original)&&!equal(item,next))throw new Error('CONTENT_VERSION_CONFLICT');
-    if(!equal(item,next)){
+    for (let attempt=0; attempt<2; attempt++) {
+      const catalog=await store.readCatalog({force:attempt>0});
+      const item=read(catalog.data);
+      if(item===undefined||(!equal(item,original)&&!equal(item,next)))throw new Error('CONTENT_VERSION_CONFLICT');
+      if(equal(item,next))return next;
       const data=JSON.parse(JSON.stringify(catalog.data));write(data,next);
       try{
         const version=await db('rpc/save_app_catalog',{method:'POST',body:{p_expected_version:catalog.version,p_data:data}});
         if(!Number.isInteger(version))throw new Error('INVALID_SAVE_RESPONSE');
+        catalogPromise=Promise.resolve({version,data});catalogFetchedAt=Date.now();
+        return next;
       }catch(error){
         if(error.status===404)throw new Error('CONTENT_EDIT_MIGRATION_REQUIRED');
-        if(error.message?.includes('VERSION_CONFLICT'))throw new Error('CONTENT_VERSION_CONFLICT');
-        throw error;
+        if(!error.message?.includes('VERSION_CONFLICT'))throw error;
+        if(attempt===1)throw new Error('CONTENT_VERSION_CONFLICT');
       }
     }
-    catalogPromise=null;catalogFetchedAt=0;
-    return next;
   }
+
   window.SharedStore = {
     get teamsReady() { return teamsReady; },
     enabled,
@@ -121,12 +140,14 @@
     },
     async user() { if (!session) return null; return request('/auth/v1/user', {token:await token()}); },
     async snapshot(team = '갑조') {
-      const [catalog, counts, copied] = await Promise.all([
+      const settings = this.readInspectionPeriods(true);
+      const [catalog, counts, copied, dateSettings] = await Promise.all([
         this.readExpandedCatalog(),
         this.counts(team),
-        this.latestCopy(team)
+        this.latestCopy(team),
+        settings
       ]);
-      return {catalog,counts,copied};
+      return {catalog,counts,copied,dateSettings};
     },
     async readCatalog({force = false} = {}) {
       // Team contents are common. Share one in-flight request and cache it briefly.
@@ -145,7 +166,7 @@
       try{return await catalogPromise;}catch(error){catalogPromise=null;throw error;}
     },
     async readExpandedCatalog({force = false} = {}) {
-      const [{data:base}, {data:added}] = await Promise.all([this.readCatalog({force}),readAddedContent()]);
+      const [{data:base}, {data:added}] = await Promise.all([this.readCatalog({force}),readAddedContent(force)]);
       const office = ['서무업무','* 분소행정업무처리'];
       const inspections = [...base.inspections,...added.groups].map(([name,period,items],i)=>
         [name,period,[...items,...(added.details[i] ?? [])]]);
@@ -163,7 +184,7 @@
       });
     },
     async addCatalogContent(kind, {group,title,detail,categories}) {
-      const {data:base} = await this.readCatalog({force:true});
+      const {data:base} = await this.readCatalog();
       return changeAddedContent(this, data => {
         if (kind==='training') {
           const id = Math.max(...base.training.map(item=>item[0]),...data.training.map(item=>item[0]))+1;
@@ -189,7 +210,7 @@
       });
     },
     async updateAddedContent(kind, {group,item,original,next}) {
-      const {data:base} = await this.readCatalog({force:true});
+      const {data:base} = await this.readCatalog();
       return changeAddedContent(this, data => {
         let items, index, current;
         if (kind==='training') {
@@ -280,8 +301,9 @@
       try{return await db('rpc/adjust_usage_count',{method:'POST',body:{p_team:team,p_item_key:key,p_delta:delta,p_request_id:requestId}});}
       catch(error){if(error.status===404)throw new Error('COUNT_EDIT_MIGRATION_REQUIRED');throw error;}
     },
-    async readInspectionPeriods() {
-      const [record] = await db(`work_logs?select=version,state&id=eq.${inspectionSettingsId}`);
+    async readInspectionPeriods(force = false) {
+      await readSettings(force);
+      const record = settingsRecords.get(inspectionSettingsId);
       if (!record) return null;
       if (record.state?.kind !== 'inspection-periods' || !Array.isArray(record.state.periods)) {
         throw new Error('INVALID_INSPECTION_SETTINGS');
@@ -290,14 +312,16 @@
     },
     async saveInspectionPeriods(initial, changes) {
       for (let attempt=0; attempt<4; attempt++) {
-        const saved = await this.readInspectionPeriods();
+        const saved = await this.readInspectionPeriods(attempt>0);
         const periods = Array.from({length:Math.max(saved?.periods.length ?? 0,initial.periods.length)},(_,i)=>
           ({...initial.periods[i],...saved?.periods[i],...changes[i]?.dates}));
         try {
-          await this.save({
+          const state = {kind:'inspection-periods',periods};
+          const result = await this.save({
             team:'갑조',id:inspectionSettingsId,version:saved?.version ?? 0,
-            body:'기간별 점검 설정',state:{kind:'inspection-periods',periods}
+            body:'기간별 점검 설정',state
           });
+          settingsRecords.set(inspectionSettingsId,{version:result.version,state});
           return;
         } catch (error) {
           if (!error.message?.includes('VERSION_CONFLICT') || attempt===3) throw error;

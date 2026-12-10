@@ -52,7 +52,10 @@ def respond(route):
     elif path.startswith('/rest/v1/rpc/shared_usage_counts'):
         result = counts
     elif path.startswith('/rest/v1/work_logs'):
-        if '&id=eq.' in path:
+        if '&id=in.(' in path:
+            ids = path.split('&id=in.(')[1].rstrip(')').split(',')
+            result = [logs[identifier] for identifier in ids if identifier in logs]
+        elif '&id=eq.' in path:
             log = logs.get(path.split('&id=eq.')[1])
             result = [log] if log else []
         else:
@@ -96,9 +99,18 @@ with sync_playwright() as p:
     assert first.locator('#shared-tools,#save-log,#catalog-dialog,#cloud-mode').count()==0
     assert first.locator('#last-copied').inner_text()==''
     spring=first.locator('[data-inspection-group="2"]')
-    spring.locator('[data-period=start]').fill('2026-09-01')
-    spring.locator('[data-period=end]').fill('2026-09-30')
+    assert spring.evaluate("""row => {
+      for (const [field,value] of Object.entries({start:'2026-09-01',end:'2026-09-30'})) {
+        const input = row.querySelector(`[data-period=${field}]`);
+        input.value = value;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      return !document.querySelector('#inspection-loading').hidden;
+    }""")
     first.wait_for_function("inspectionDateSave===null")
+    assert not first.locator('#inspection-loading').is_visible()
+    settings_records = [log for log in logs.values() if log['state'].get('kind')=='inspection-periods']
+    assert len(settings_records)==1 and settings_records[0]['version']==1
     assert not first.locator('#inspection-save-status').is_visible()
     second.goto(url);second.wait_for_function("!document.querySelector('#workspace').disabled")
     second.locator('[data-team="을조"]').click()
@@ -354,6 +366,7 @@ with sync_playwright() as p:
     select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
     catalog['training'][0][2]='다른 사람이 먼저 수정'
+    catalog_version += 1
     first.locator('#training-edit-risk').fill('덮어쓰면 안 되는 입력')
     first.locator('#save-training').click()
     first.wait_for_function("document.querySelector('#training-edit-status').textContent.includes('다른 사람이')")

@@ -54,6 +54,13 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .team-tabs{display:flex;gap:4px;width:fit-content;padding:4px;margin:0 0 20px;border:1px solid #dce4ea;border-radius:10px;background:#eaf0f3}.team-tabs button{min-width:80px;padding:9px 20px;border:0;border-radius:7px;background:transparent;color:#657987;font-size:14px;font-weight:600}.team-tabs button[aria-pressed=true]{background:#fff;color:#176654;box-shadow:0 1px 4px #21364912}.team-tabs button:disabled{opacity:.55}.copy-meta{margin-top:-8px}
 .count-edit-toggle{white-space:nowrap;border:1px solid #d6e1e7;border-radius:6px;background:#fff;color:#607588;padding:6px 9px;font-size:11px;font-weight:500}.count-edit-toggle[aria-pressed=true]{background:#edf7f2;color:#176654;border-color:#8cbba7}.editing-counts th:last-child,.editing-counts td:last-child{width:108px}.count-controls{display:flex;align-items:center;justify-content:center;gap:5px}.count-value{font-variant-numeric:tabular-nums;white-space:nowrap}.adjust-count{width:25px;height:27px;display:grid;place-items:center;padding:0;border:1px solid #d5dfe6;border-radius:5px;background:#fff;color:#176654;font-size:17px;flex-shrink:0}.adjust-count:hover:not(:disabled){background:#edf7f2}.adjust-count:disabled{opacity:.3}@media(max-width:480px){.editing-counts td,.editing-counts th{padding-left:6px;padding-right:6px}h2{gap:7px}.count-edit-toggle{padding:6px;font-size:11px}}
 .content-edit-button{white-space:nowrap;border:1px solid #d6e1e7;border-radius:6px;background:#fff;color:#176654;padding:6px 9px;font-size:11px;font-weight:500}.content-edit-button:hover{background:#edf7f2}.content-editor{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d6e1e7;border-radius:14px;padding:24px;color:#213649}.content-editor::backdrop{background:#172c4066}.content-editor h2{margin-bottom:8px}.content-editor .field{margin:18px 0}.content-editor textarea{min-height:110px;line-height:1.7;padding:12px}#training-edit-risk{min-height:90px!important}.editor-scope{font-size:12px;color:#607588;margin:0}.editor-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}.editor-actions button{padding:10px 18px;border:1px solid #d6e1e7;border-radius:7px;background:#fff;color:#526779}#save-training,#save-extra-content{background:#176654;color:#fff;border-color:#176654}.editor-status{font-size:13px;line-height:1.7;color:#176654}.editor-status:empty{display:none}@media(max-width:480px){.content-edit-button{padding:6px;font-size:11px}.content-editor{padding:18px}}
+.team-bar{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.team-bar .team-tabs{margin:0}
+.loading-indicator{display:inline-flex;align-items:center;flex:none;vertical-align:middle}
+.loading-indicator::before{content:"";width:15px;height:15px;border:2px solid #c9dad4;border-top-color:#176654;border-radius:50%;animation:loading-spin .7s linear infinite}
+#inspection-loading{margin-left:auto}
+@keyframes loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading-indicator::before{animation-duration:2s}}
 .workspace-actions{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}
 .workspace-actions button{min-height:36px;padding:7px 12px;font-size:13px}
 #catalog-editor{width:min(900px,calc(100% - 24px));background:#fcfdfd}
@@ -114,7 +121,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 .tbm-activity-list input{flex:0 0 auto;margin-top:2px!important}
 </style>
 <script src="supabase-config.js"></script>
-<script src="cloud.js?v=catalog-delete"></script>
+<script src="cloud.js?v=fast-shared-settings"></script>
 <script src="hwpx.js?v=20261121-download-label" defer></script>
 <script src="assets/tbm-layout.js?v=20261121-download-label" defer></script>
 <script src="tbm.js?v=save-picker" defer></script>
@@ -123,7 +130,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 <main>
 <header class="app-header"><h1 class="visually-hidden">업무·안전교육 일지</h1><nav class="team-tabs generator-tabs" aria-label="생성기 선택"><button type="button" id="generator-tab-daily" data-generator="daily" aria-pressed="true" aria-controls="daily-generator">일일업무일지 생성기</button><button type="button" id="generator-tab-tbm" data-generator="tbm" aria-pressed="false" aria-controls="tbm-generator">안전교육일지 생성기</button></nav></header>
 <div id="daily-generator">
-<div class="team-tabs" role="group" aria-label="조 선택"><button type="button" data-team="갑조" aria-pressed="true">갑조</button><button type="button" data-team="을조" aria-pressed="false">을조</button><button type="button" data-team="병조" aria-pressed="false">병조</button></div>
+<div class="team-bar"><div class="team-tabs" role="group" aria-label="조 선택"><button type="button" data-team="갑조" aria-pressed="true">갑조</button><button type="button" data-team="을조" aria-pressed="false">을조</button><button type="button" data-team="병조" aria-pressed="false">병조</button></div><span id="workspace-loading" class="loading-indicator" role="status" hidden><span class="visually-hidden">불러오는 중</span></span></div>
 <div class="copy-meta"><span id="last-copied"></span><p id="cloud-status" role="status" aria-live="polite"></p></div>
 <fieldset id="workspace" class="workspace">
 <div class="workspace-actions" role="group" aria-label="업무일지 설정">
@@ -141,7 +148,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 <div id="risk-selected"></div>
 </section>
   <section class="card" id="inspections" aria-labelledby="inspection-heading">
-    <h2 id="inspection-heading"><span class="step">2</span><span>기간별 점검 설정<small>(날짜입력)</small></span></h2>
+    <h2 id="inspection-heading"><span class="step">2</span><span>기간별 점검 설정<small>(날짜입력)</small></span><span id="inspection-loading" class="loading-indicator" role="status" hidden><span class="visually-hidden">점검 날짜 저장 중</span></span></h2>
     <div id="inspection-options" role="group" aria-label="점검 종류"></div>
     <p id="inspection-save-status" role="status" aria-live="polite"></p>
     <p id="inspection-status" role="status" aria-live="polite"></p>
@@ -181,7 +188,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 </section>
 <section class="card" aria-labelledby="output-heading"><h2 id="output-heading"><span class="step">5</span>업무일지</h2>
 <textarea id="output" aria-label="업무일지 본문"></textarea>
-<div class="actions"><button id="copy" disabled>복사</button><span id="status" role="status" aria-live="polite"></span></div>
+<div class="actions"><button id="copy" disabled>복사</button><span id="copy-loading" class="loading-indicator" role="status" hidden><span class="visually-hidden">업무일지 저장 중</span></span><span id="status" role="status" aria-live="polite"></span></div>
 </section>
 </div>
 </fieldset>
@@ -189,7 +196,7 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 <section id="tbm-generator" hidden aria-label="안전교육일지 생성기"></section>
 
 <dialog class="content-editor" id="catalog-editor" aria-labelledby="catalog-editor-heading">
-<header class="catalog-editor-header"><h2 id="catalog-editor-heading">내용 수정</h2><button type="button" id="close-catalog-editor" class="content-edit-button">닫기</button></header>
+<header class="catalog-editor-header"><h2 id="catalog-editor-heading">내용 수정</h2><span id="catalog-loading" class="loading-indicator" role="status" hidden><span class="visually-hidden">내용 저장 중</span></span><button type="button" id="close-catalog-editor" class="content-edit-button">닫기</button></header>
 <nav class="catalog-tabs" aria-label="수정 대상">
   <button type="button" data-editor-kind="training" aria-pressed="true">위험예지훈련</button>
   <button type="button" data-editor-kind="inspection" aria-pressed="false">기간별 점검</button>
@@ -362,22 +369,36 @@ function saveInspectionSettings(index,change) {
     }
     return;
   }
-  const save = (inspectionDateSave ?? Promise.resolve()).then(async () => {
-    const pending = unsavedInspectionSettings[index];
-    unsavedInspectionSettings[index] = {...pending,...change,dates:{...pending?.dates,...change.dates}};
+  const pending = unsavedInspectionSettings[index];
+  unsavedInspectionSettings[index] = {...pending,...change,dates:{...pending?.dates,...change.dates}};
+  if (inspectionDateSave) return;
+  const indicator = document.querySelector('#inspection-loading');
+  indicator.hidden = false;
+  inspectionDateSave = (async()=>{
+    // Collect the two dates when they are edited in quick succession.
+    await new Promise(resolve=>setTimeout(resolve,120));
     try {
-      await shared.saveInspectionPeriods(settings,unsavedInspectionSettings);
-      unsavedInspectionSettings = {};
-      if (inspectionDateSave===save) inspectionSaveStatus.textContent = '';
-    } catch (error) {
-      if (inspectionDateSave===save) {
-        inspectionSaveStatus.textContent = friendlyError(error,'점검 설정을 저장하지 못했습니다. 다시 변경해 주세요.');
+      while (Object.keys(unsavedInspectionSettings).length) {
+        const changes = unsavedInspectionSettings;
+        unsavedInspectionSettings = {};
+        try {
+          await shared.saveInspectionPeriods(settings,changes);
+          inspectionSaveStatus.textContent = '';
+        } catch (error) {
+          const newer = unsavedInspectionSettings;
+          unsavedInspectionSettings = {...changes,...newer};
+          Object.keys(newer).forEach(i=>{
+            unsavedInspectionSettings[i] = {...changes[i],...newer[i],dates:{...changes[i]?.dates,...newer[i].dates}};
+          });
+          inspectionSaveStatus.textContent = friendlyError(error,'점검 설정을 저장하지 못했습니다. 다시 변경해 주세요.');
+          break;
+        }
       }
     } finally {
-      if (inspectionDateSave===save) inspectionDateSave = null;
+      inspectionDateSave = null;
+      indicator.hidden = true;
     }
-  });
-  inspectionDateSave = save;
+  })();
 }
 const enabledInspections = new Set();
 const inspectionKey = (i,j) => `inspection:${i}:${j}`;
@@ -695,6 +716,8 @@ copyButton.addEventListener('click', async () => {
   const selected = pending;
   const inspectionControls = [...document.querySelectorAll('#inspections input[type=date], #inspections button, #inspection-picker button, #misc-items button, #misc-selected button, .team-tabs button, .count-edit-toggle, .adjust-count, #edit-content')];
   inspectionControls.forEach(control => control.disabled = true);
+  const indicator = document.querySelector('#copy-loading');
+  indicator.hidden = false;
   busy = true; copyButton.disabled = true; copyButton.dataset.copying = 'true'; category.disabled = true; output.readOnly = true;
   let clipboardDone = false;
   try {
@@ -728,6 +751,7 @@ copyButton.addEventListener('click', async () => {
     status.textContent = '자동 복사에 실패했습니다. 본문을 직접 복사하거나 브라우저의 클립보드 권한을 확인하고 다시 시도하세요. 사용 횟수는 증가하지 않았습니다.';
   } finally {
     inspectionControls.forEach(control => control.disabled = false);
+    indicator.hidden = true;
     busy = false; delete copyButton.dataset.copying; render();renderInspections();updateTeamTabs(); copyButton.disabled = !pending || Boolean(shared?.enabled && !currentUser); category.disabled = false; output.readOnly = false;
   }
 });
@@ -819,9 +843,11 @@ function restoreLog(log, periods) {
 }
 async function cloudAction(action) {
   if(cloudWorking || busy) return;
+  const indicator = document.querySelector('#workspace-loading');
+  indicator.hidden = false;
   cloudWorking=true;workspace.disabled=true;updateTeamTabs();
   try {await action();} catch(error) {cloudMessage(friendlyError(error));}
-  finally {cloudWorking=false;workspace.disabled=Boolean(shared?.enabled&&!currentUser);updateTeamTabs();}
+  finally {indicator.hidden=true;cloudWorking=false;workspace.disabled=Boolean(shared?.enabled&&!currentUser);updateTeamTabs();}
 }
 function updateTeamTabs() {
   document.querySelectorAll('[data-team]').forEach(button => {
@@ -836,11 +862,9 @@ function resetTeamSelection() {
   activeLogId=crypto.randomUUID();activeLogVersion=0;dirty=false;setLastCopied(null);renderInspections();renderMisc();
 }
 async function loadTeam(team) {
-  await inspectionDateSave;
-  const [snapshot,dateSettings] = await Promise.all([
-    shared.snapshot(team),
-    shared.readInspectionPeriods()
-  ]);
+  const pendingSave = inspectionDateSave;
+  const [snapshot] = await Promise.all([shared.snapshot(team),pendingSave]);
+  const dateSettings = pendingSave ? await shared.readInspectionPeriods() : snapshot.dateSettings;
   const copied=snapshot.copied;
   const draft=teamDrafts.get(team);
   const legacy = !validInspectionPeriods(dateSettings?.periods)
@@ -1024,10 +1048,12 @@ async function saveEditorContent(status, draftKey, update, success = '세 조 �
   editorSaving = true;
   const controls = [...catalogEditor.querySelectorAll('button,input,select,textarea')];
   controls.forEach(control=>control.disabled=true);
-  status.textContent = '저장 중…';
+  const indicator = document.querySelector('#catalog-loading');
+  indicator.hidden = false;
+  status.textContent = '';
   try {
     const selection = await update();
-    editorCatalog = await shared.readExpandedCatalog({force:true});
+    editorCatalog = await shared.readExpandedCatalog();
     applyCatalog(editorCatalog.data,editorCatalog.deleted);
     editorDrafts.delete(draftKey);
     showEditorKind(editorKind,selection);
@@ -1035,6 +1061,7 @@ async function saveEditorContent(status, draftKey, update, success = '세 조 �
   } catch(error) {
     status.textContent = friendlyError(error,'내용을 저장하지 못했습니다.');
   } finally {
+    indicator.hidden = true;
     editorSaving = false;
     controls.forEach(control=>control.disabled=false);
   }

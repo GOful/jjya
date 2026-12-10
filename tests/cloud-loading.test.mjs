@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../cloud.js',import.meta.url),'utf8');
 function client({stored=true,failCatalog=false,revoked=false,saveConflict=false}={}){
   const calls=[];let active=0,peak=0,fail=failCatalog;
-  let catalogVersion=1;
+  let catalogVersion=1, settingsRecord=null, rejectNextSettingsWrite=false;
   let trainingRow=[1,'일상','위험 \"인용\", (항목) \\ 경로','첫째 줄\n둘째 줄'];
   let catalogData={training:[trainingRow],inspections:[['여름철','',['여름 점검1','여름 점검2']]],misc:Array.from({length:6},(_,i)=>[`업무 ${i+1}`,`* 본문 ${i+1}`])};
   const base='https://example.supabase.co';
@@ -23,7 +23,19 @@ function client({stored=true,failCatalog=false,revoked=false,saveConflict=false}
       if(fail){fail=false;status=500;result={message:'temporary failure'};}
       else result={version:catalogVersion,data:catalogData};
     }else if(path==='/rest/v1/rpc/team_usage_counts')result={[body.p_team]:calls.length};
-    else if(path.startsWith('/rest/v1/work_logs?select=version,state&id=eq.'))result=[];
+    else if(path.startsWith('/rest/v1/work_logs?select=id,version,state&id=in.'))result=settingsRecord?[settingsRecord]:[];
+    else if(path==='/rest/v1/rpc/save_work_log_for_team'){
+      if(rejectNextSettingsWrite){
+        rejectNextSettingsWrite=false;
+        settingsRecord.version++;
+        settingsRecord.state.periods[1].start='2026-07-01';
+      }
+      if(body.p_expected_version!==(settingsRecord?.version ?? 0)){status=409;result={message:'VERSION_CONFLICT'};}
+      else {
+        settingsRecord={id:body.p_id,version:body.p_expected_version+1,state:body.p_state};
+        result={version:settingsRecord.version};
+      }
+    }
     else if(path==='/rest/v1/rpc/latest_team_copy')result={id:body.p_team,version:calls.length};
     else if(path==='/rest/v1/rpc/save_app_catalog'){
       if(saveConflict){status=400;result={code:'P0001',message:'VERSION_CONFLICT'};}
@@ -33,7 +45,7 @@ function client({stored=true,failCatalog=false,revoked=false,saveConflict=false}
     return {ok:status===200,status,text:async()=>JSON.stringify(result)};
   };
   vm.runInNewContext(source,{window,fetch,Date,JSON,Error,Boolean,atob,URLSearchParams,sessionStorage:{getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)}});
-  return {api:window.SharedStore,calls,peak:()=>peak};
+  return {api:window.SharedStore,calls,peak:()=>peak,conflictOnNextSettingsWrite:()=>{rejectNextSettingsWrite=true;}};
 }
 test('valid sessions avoid an auth round trip; snapshot reads run in parallel',async()=>{
   const c=client();assert.equal((await c.api.start()).id,'test-user');assert.equal(c.calls.length,0);
@@ -64,7 +76,7 @@ test('revoked cached sessions recover once for concurrent requests',async()=>{
   assert.equal(c.calls.filter(call=>call.path==='/auth/v1/signup').length,1);
 });
 
-test('training edits use transactional JSON RPC, preserve IDs/categories and invalidate cached data',async()=>{
+test('training edits use transactional JSON RPC, preserve IDs/categories and reuse the saved version',async()=>{
   const c=client();await c.api.start();await c.api.readCatalog();
   const original={id:1,riskText:'위험 "인용", (항목) \\ 경로',safetyRules:'첫째 줄\n둘째 줄'};
   const result=await c.api.updateTraining(original,' 새 위험내용 "따옴표", (괄호) ',' 새 안전수칙\n차단 확인 ');
@@ -73,7 +85,7 @@ test('training edits use transactional JSON RPC, preserve IDs/categories and inv
   assert.equal(saved.method,'POST');assert.equal(saved.body.p_expected_version,1);
   assert.deepEqual(saved.body.p_data.training[0],[1,'일상','새 위험내용 "따옴표", (괄호)','새 안전수칙\n차단 확인']);
   assert.equal(c.calls.filter(call=>call.method==='PATCH').length,0);
-  await c.api.readCatalog();assert.equal(c.calls.filter(call=>call.path.endsWith('/get_app_catalog')).length,3);
+  await c.api.readCatalog();assert.equal(c.calls.filter(call=>call.path.endsWith('/get_app_catalog')).length,1);
   const conflicting=client({saveConflict:true});await conflicting.api.start();
   await assert.rejects(conflicting.api.updateTraining(original,'다른 내용','안전수칙'),/CONTENT_VERSION_CONFLICT/);
   await assert.rejects(c.api.updateTraining(original,'이전 데이터로 덮어쓰기','안전수칙'),/CONTENT_VERSION_CONFLICT/);
@@ -94,10 +106,27 @@ test('inspection and misc edits preserve positions, share common data, reject st
   const changed=await c.api.updateMisc(original,'검침 관리','* 공통 검침 기록');
   assert.equal(changed.index,0);assert.equal(changed.logText,'* 공통 검침 기록');
   data=(await c.api.readCatalog()).data;
-  assert.deepEqual(data.misc[0],['검침 관리','* 공통 검침 기록']);assert.deepEqual(data.misc[1],['업무 2','* 본문 2']);
+  assert.deepEqual(Array.from(data.misc[0]),['검침 관리','* 공통 검침 기록']);assert.deepEqual(Array.from(data.misc[1]),['업무 2','* 본문 2']);
   const saves=c.calls.filter(call=>call.path==='/rest/v1/rpc/save_app_catalog').length;
   await c.api.updateMisc(original,'검침 관리','* 공통 검침 기록');
   assert.equal(c.calls.filter(call=>call.path==='/rest/v1/rpc/save_app_catalog').length,saves);
   await assert.rejects(c.api.updateMisc(original,'이전 내용 덮어쓰기','* 실패'),/CONTENT_VERSION_CONFLICT/);
   await assert.rejects(c.api.updateMisc({index:6,title:'서무업무',logText:'* 분소행정업무처리'},'서무업무','* 수정된 서무업무'),/OFFICE_TASK_MIGRATION_REQUIRED/);
+});
+
+test('date settings write directly and refetch only on a concurrent update',async()=>{
+  const c=client();
+  await c.api.start();
+  await c.api.snapshot();
+  const initial={periods:[{start:'',end:''},{start:'',end:''}]};
+  const before=c.calls.length;
+  await c.api.saveInspectionPeriods(initial,{0:{dates:{start:'2026-06-01'}}});
+  assert.equal(c.calls.length-before,1);
+  assert.equal(c.calls.at(-1).method,'POST');
+  c.conflictOnNextSettingsWrite();
+  const beforeConflict=c.calls.length;
+  await c.api.saveInspectionPeriods(initial,{0:{dates:{end:'2026-06-30'}}});
+  assert.deepEqual(c.calls.slice(beforeConflict).map(call=>call.method),['POST','GET','POST']);
+  const saved=await c.api.readInspectionPeriods();
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.periods)),[{start:'2026-06-01',end:'2026-06-30'},{start:'2026-07-01',end:''}]);
 });
