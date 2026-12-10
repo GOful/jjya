@@ -265,7 +265,12 @@ with sync_playwright() as p:
     original_body=first.locator('#output').input_value()
     original_date=first.locator('#last-copied').inner_text()
     counts_before=json.dumps(team_counts,sort_keys=True)
-    first.locator('#edit-training').click();first.locator('#training-editor').wait_for(state='visible')
+    assert first.locator('.count-edit-toggle').count()==1
+    assert first.get_by_role('button',name='내용 수정',exact=True).count()==1
+    def select_editor(page, kind):
+        page.locator('#edit-content').click()
+        page.locator(f'#content-editor-chooser button[value="{kind}"]').click()
+    select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
     first.locator('#training-edit-risk').fill('수정된 위험 "항목", (공통)')
     first.locator('#training-edit-rules').fill('공통 안전수칙\n작업 전 차단 확인')
@@ -280,7 +285,7 @@ with sync_playwright() as p:
     assert first.locator('#output').input_value()==original_body
     assert json.dumps(team_counts,sort_keys=True)==counts_before
     # Concurrent edits must not silently overwrite the database or clear the typed input.
-    first.locator('#edit-training').click();first.locator('#training-editor').wait_for(state='visible')
+    select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
     catalog['training'][0][2]='다른 사람이 먼저 수정'
     first.locator('#training-edit-risk').fill('덮어쓰면 안 되는 입력')
@@ -289,7 +294,7 @@ with sync_playwright() as p:
     assert first.locator('#training-edit-risk').input_value()=='덮어쓰면 안 되는 입력'
     assert catalog['training'][0][2]=='다른 사람이 먼저 수정'
     first.locator('#close-training-editor').click()
-    first.locator('#edit-training').click();first.locator('#training-editor').wait_for(state='visible')
+    select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
     assert first.locator('#training-edit-risk').input_value()=='다른 사람이 먼저 수정'
     first.locator('#training-edit-risk').fill('공통 최종 위험항목')
@@ -304,14 +309,14 @@ with sync_playwright() as p:
     assert '공통 최종 위험항목' in second.locator('#output').input_value()
     assert '공통 안전수칙\n작업 전 차단 확인' in second.locator('#output').input_value()
     assert json.dumps(team_counts,sort_keys=True)==counts_before
-    second.locator('#edit-training').click();second.locator('#training-editor').wait_for(state='visible')
+    select_editor(second,'training');second.locator('#training-editor').wait_for(state='visible')
     assert second.locator('#training-editor').bounding_box()['width']<=390
     second.locator('#close-training-editor').click()
     # Inspection and misc editors share content but preserve old body/counts and stable positions.
     unchanged_body=first.locator('#output').input_value()
     unchanged_date=first.locator('#last-copied').inner_text()
     counts_before=json.dumps(team_counts,sort_keys=True)
-    first.locator('#edit-inspections').click();first.locator('#extra-content-editor').wait_for(state='visible')
+    select_editor(first,'inspection');first.locator('#extra-content-editor').wait_for(state='visible')
     first.select_option('#extra-edit-group','0');first.select_option('#extra-edit-item','0')
     first.locator('#extra-edit-content').fill('수정된 여름 점검 "공통"\n추가 사항')
     first.locator('#save-extra-content').click()
@@ -320,7 +325,7 @@ with sync_playwright() as p:
     assert first.locator('#output').input_value()==unchanged_body
     assert first.locator('#last-copied').inner_text()==unchanged_date
     assert catalog['inspections'][0][2][0]=='수정된 여름 점검 "공통"\n추가 사항'
-    first.locator('#edit-misc').click();first.locator('#extra-content-editor').wait_for(state='visible')
+    select_editor(first,'misc');first.locator('#extra-content-editor').wait_for(state='visible')
     assert first.locator('#extra-edit-item option').first.inner_text().startswith('1. 서무업무')
     first.select_option('#extra-edit-item','0')
     first.locator('#extra-edit-content').fill('검침 관리')
@@ -337,7 +342,7 @@ with sync_playwright() as p:
     first.locator('#close-extra-editor').click()
     # Once the office row is registered, it uses the same editor and stable insertion position.
     catalog['misc'].append(['서무업무','* 분소행정업무처리'])
-    first.locator('#edit-misc').click();first.locator('#extra-content-editor').wait_for(state='visible')
+    select_editor(first,'misc');first.locator('#extra-content-editor').wait_for(state='visible')
     first.select_option('#extra-edit-item','6')
     first.locator('#extra-edit-content').fill('서무 업무')
     first.locator('#extra-edit-log').fill('* 수정된 분소행정업무처리')
@@ -360,11 +365,11 @@ with sync_playwright() as p:
     office_body=second.locator('#output').input_value()
     assert office_body.index('스트레칭 실시') < office_body.index('* 수정된 분소행정업무처리') < office_body.index('* 위험예지훈련 실시')
     assert json.dumps(team_counts,sort_keys=True)==counts_before
-    second.locator('#edit-inspections').click();second.locator('#extra-content-editor').wait_for(state='visible')
+    select_editor(second,'inspection');second.locator('#extra-content-editor').wait_for(state='visible')
     assert second.locator('#extra-content-editor').bounding_box()['width']<=390
     second.locator('#close-extra-editor').click()
     # A server-side save error shows its diagnostic code and keeps the user's input.
-    first.locator('#edit-training').click();first.locator('#training-editor').wait_for(state='visible')
+    select_editor(first,'training');first.locator('#training-editor').wait_for(state='visible')
     first.select_option('#training-edit-item','1')
     first.locator('#training-edit-risk').fill('실패해도 보존할 입력')
     first.route('**/rest/v1/rpc/save_app_catalog',lambda route:route.fulfill(status=403,content_type='application/json',body=json.dumps({'code':'42501','message':'permission denied'})))
