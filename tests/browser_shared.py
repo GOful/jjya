@@ -117,6 +117,10 @@ with sync_playwright() as p:
     winter.get_by_role('checkbox').check()
     assert first.locator('#inspection-options > :nth-child(2)').get_attribute('data-inspection-group')=='1'
     assert winter.locator('input[type=date]:enabled').count()==2
+    assert winter.locator('[data-period=start]').get_attribute('aria-label')=='겨울철 대비 안전점검 시작일'
+    assert winter.locator('[data-period=end]').get_attribute('aria-label')=='겨울철 대비 안전점검 종료일'
+    assert winter.locator('.inspection-date-range').inner_text().strip()=='~'
+    assert winter.locator('.inspection-reset-dates svg').is_visible()
     assert first.locator('[data-inspection-group="2"] input[type=date]:disabled').count()==2
     first.locator('[data-inspection-group="1"]').locator('[data-period=start]').fill('2026-11-15')
     first.locator('[data-inspection-group="1"]').locator('[data-period=end]').fill('2027-03-15')

@@ -14,17 +14,17 @@ input,select,button,textarea{font:inherit}select,input[type=date]{width:100%;min
 #risk-selected,#misc-selected{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}#risk-selected:empty,#misc-selected:empty,#inspection-status:empty,#misc-status:empty{display:none}.selection-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border-radius:7px;background:#edf7f2;font-size:12px;line-height:1.6;color:#24634f}.selection-chip span{overflow-wrap:anywhere}.remove-selection{flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:#4c7e6d;font-size:21px;line-height:1}.remove-selection:hover{background:#d7ece2}
 #misc-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#misc-items button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border:1px solid #e0e6eb;border-radius:8px;background:#fff;color:#2d4557;font-size:13px;line-height:1.5;min-height:46px}#misc-items button:hover{border-color:#a9c8bb;background:#f7fbf9}#misc-items button.selected{background:#edf7f2;border-color:#8cbba7;color:#176654}#misc-items .number{font-size:12px;color:#8998a3;font-variant-numeric:tabular-nums}
 #inspection-options{display:grid;gap:6px}
-.inspection-option{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr)) auto;align-items:center;gap:8px;padding:7px 8px;border:1px solid #e0e6eb;border-radius:8px}
+.inspection-option{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:8px;padding:7px 8px;border:1px solid #e0e6eb;border-radius:8px}
 .inspection-option:has(input:checked){border-color:#8cbba7;background:#f2f8f5}
 .inspection-choice{display:flex;align-items:center;gap:7px;min-height:34px;cursor:pointer;color:#435c6e;font-size:12px;font-weight:600;line-height:1.45}
 .inspection-choice input{flex:none;width:17px;height:17px;margin:0;accent-color:#176654;cursor:pointer}
-.inspection-option .field{gap:3px}
-.inspection-option .field>span{font-size:11px}
+.inspection-date-range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:5px}
+.inspection-date-range>span{font-size:13px;color:#6b7c89}
 .inspection-option input[type=date]{height:34px}
 .inspection-option input[type=date]:disabled{background:#f4f6f8;color:#6b7c89;opacity:.55}
-.inspection-reset-dates{align-self:end;min-height:34px;padding:0 7px;border:1px solid #d5dfe6;border-radius:7px;background:#fff;color:#435c6e;font-size:11px;white-space:nowrap}
+.inspection-reset-dates{display:grid;place-items:center;width:30px;height:34px;padding:0;border:1px solid #d5dfe6;border-radius:7px;background:#fff;color:#435c6e}
 .inspection-reset-dates:hover:not(:disabled){background:#edf7f2;border-color:#8cbba7}
-@media(max-width:480px),(min-width:821px) and (max-width:1100px){.inspection-option{grid-template-columns:repeat(2,minmax(0,1fr))}.inspection-choice{grid-column:1;min-height:24px}.inspection-reset-dates{grid-column:2;grid-row:1;justify-self:end;min-height:26px}}
+@media(max-width:480px),(min-width:821px) and (max-width:1100px){.inspection-option{grid-template-columns:1fr;gap:4px}.inspection-choice{min-height:24px}}
 #inspection-picker{margin-top:18px}
 #inspection-picker-heading{margin-bottom:12px}
 #inspection-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -138,9 +138,14 @@ textarea{display:block;width:100%;min-height:310px;padding:18px;border:1px solid
 <template id="inspection-group-template">
   <div class="inspection-option">
     <label class="inspection-choice"><input type="checkbox"><span></span></label>
-    <label class="field"><span>시작일</span><input type="date" data-period="start"></label>
-    <label class="field"><span>종료일</span><input type="date" data-period="end"></label>
-    <button type="button" class="inspection-reset-dates">초기화</button>
+    <div class="inspection-date-range">
+      <input type="date" data-period="start">
+      <span aria-hidden="true">~</span>
+      <input type="date" data-period="end">
+      <button type="button" class="inspection-reset-dates" title="날짜 초기화">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5m5 0a8 8 0 1 0 .2 5"/></svg>
+      </button>
+    </div>
   </div>
   <section class="card" hidden>
     <h3 class="inspection-card-title"></h3>
@@ -398,7 +403,7 @@ function renderInspections() {
     dates.forEach(input => {
       input.disabled = busy || !checkbox.checked;
       input.value = inspectionPeriods[i][input.dataset.period];
-      input.setAttribute('aria-label', `${name} ${input.previousElementSibling.textContent}`);
+      input.setAttribute('aria-label', `${name} ${input.dataset.period === 'start' ? '시작일' : '종료일'}`);
     });
     const selected = entries[inspectionSelections[i]];
     selection.hidden = selected === undefined;
