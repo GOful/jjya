@@ -134,12 +134,17 @@ with sync_playwright() as p:
     assert summer_items.bounding_box()['y']==winter_items.bounding_box()['y']
     assert '여름철 대비 안전점검(2026.03.25 ~ 2026.10.15)' in first.locator('#output').input_value()
     assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
+    winter_item=winter_items.locator('.item[aria-pressed=true]').inner_text()
     winter.get_by_role('checkbox').uncheck()
     assert summer_items.is_visible() and not winter_items.is_visible()
     assert winter.locator('input[type=date]:disabled').count()==2
     assert '겨울철 대비 안전점검' not in first.locator('#output').input_value()
+    assert first.evaluate('captureState().pausedInspectionSelections')=={'1':0}
+    assert '1' not in first.evaluate('captureState().appliedInspections')
     winter.get_by_role('checkbox').check()
-    winter_items.locator('.item').first.click()
+    assert winter_items.locator('.item[aria-pressed=true]').inner_text()==winter_item
+    assert winter_items.locator('.inspection-selected span').inner_text()==winter_item
+    assert '겨울철 대비 안전점검(2026.11.15 ~ 2027.03.15)' in first.locator('#output').input_value()
     first.locator('#output-heading').click();first.locator('#misc-select-0').click()
     text=first.locator('#output').input_value()
     assert '\n  - ' in text and '◦' not in text

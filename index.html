@@ -293,7 +293,7 @@ function render() {
 }
 const INSPECTIONS = [["여름철 대비 안전점검", "제공 기간: '25.03.25. ~ 10.15.", ["비상 복구자재ㆍ장비ㆍ비상연락망 정비상태", "각종 교육(안전ㆍ직무ㆍ소방 등) 실시상태", "각 기능실 소화기 등 소방시설물 관리상태", "취약(주의)개소 점검 및 관리상태", "낙뢰 보호장비 및 예방시설물 점검(서지보호기 등)", "현장조치매뉴얼 현행화 및 숙지상태", "전기설비 구조물(변전소,전기실) 균열 및 누수점검", "수․송배전선로 맨홀, 관로 침수 여부 점검", "취약개소(변압기,이행구간,MCC 등) 점검", "보호계전기(GIPAM, 변전설비 등) 설정치 점검"]], ["겨울철 대비 안전점검", "제공 기간: '22.11.15. ~ '23.03.15.", ["비상 복구자재‧장비‧비상연락망 및 개인대응수칙 정비", "각종 교육(안전‧직무‧소방 등) 실시상태", "각 기능실 소화기 등 소방시설물 관리상태", "취약개소 점검 및 관리상태", "비상전원설비(UPS, 축전지 등) 동작상태", "전기설비 구조물(변전소, 전기실) 침하, 균열, 누수점검"]], ["해빙기 대비 안전점검", "제공 기간: '25.01.15. ~ '23.03.31. (연도 확인 필요)", ["비상 복구자재ㆍ수방용장비ㆍ비상연락망 정비", "개인대응수칙 및 현장조치매뉴얼 정비 및 숙지상태", "각종 교육(안전ㆍ직무ㆍ소방 등) 실시상태", "각 기능실 소화기 등 소방시설물 관리상태", "취약(주의)개소 점검 및 관리상태", "전기설비 구조물(변전소) 균열, 누수점검", "수전선로 맨홀 침하 여부 점검", "기타"]], ["풍수해 대비 안전점검", "제공 기간: '25.05.20. ~ 10.15.", ["비상 복구장비‧자재 관리 및 동작상태 점검", "취약(주의)개소점검 및 관리상태 점검", "기능실 구조물 균열․누수 및 배수로 상태 점검", "낙뢰 보호 장비 및 예방시설물 점검(피뢰기, 서지보호기 등)", "수․송배전선로 관로 및 맨홀침수 여부 점검", "비상연락망 및 현장조치 매뉴얼 현행화 상태점검", "우수기 취약 MCC반 점검"]], ["시설물 일제 안전점검", "매월 1~10일 / 공문 확인: N월 전기통신분야 시설물 일제 안전점검 시행", ["배전반 각종 절연애자 균열 및 파손 여부", "변성기 외관 상태 및 온도라벨 상태", "변압기 소음 및 온도 이상유무", "정류기 각종 제어기능 이상유무", "서지보호장치 전원램프 및 배선 취부상태", "충전장치 부동 및 균등전압 설정값 상태", "소공간 자동소화장치 약제 실린더 압력상태", "원격소장치 표시등 점등상태 및 통신상태", "변전소 환기설비 정상가동 여부", "변전소 콘센트, 조명등기구 등 취부상태 등", "변전소 구축물 균열 및 누수 여부", "접지선 배열 및 단자 조임 상태", "변전소(제한구역) 출입문 잠금장치 상태"]], ["설 연휴 대비 자체 안전점검", "제공 기간: '25.01.07. ~ 01.17.", ["역사 MCC설비 및 분전반 관리상태", "이례사태 대비 비상연락망 구축 및 정비 상태"]]];
 let insertedInspection = '';
-let inspectionSelections = {}, appliedInspections = {};
+let inspectionSelections = {}, appliedInspections = {}, pausedInspectionSelections = {};
 const inspectionPeriods = INSPECTIONS.map(() => ({start:'', end:''}));
 const inspectionStatus = document.querySelector('#inspection-status');
 const enabledInspections = new Set();
@@ -328,12 +328,17 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
   checkbox.addEventListener('change', () => {
     if (checkbox.checked) {
       enabledInspections.add(i);
+      restorePausedInspection(i);
     } else {
-      const next = {...inspectionSelections};
-      delete next[i];
-      if (i in inspectionSelections && !applyInspectionSelection(next)) {
-        checkbox.checked = true;
-        return;
+      if (i in inspectionSelections) {
+        const selected = inspectionSelections[i];
+        const next = {...inspectionSelections};
+        delete next[i];
+        if (!applyInspectionSelection(next)) {
+          checkbox.checked = true;
+          return;
+        }
+        pausedInspectionSelections[i] = selected;
       }
       enabledInspections.delete(i);
     }
@@ -344,6 +349,7 @@ const inspectionGroups = INSPECTIONS.map((_,i) => {
     if (copyButton.dataset.copying) return;
     inspectionPeriods[i][input.dataset.period] = input.value;
     if (i in inspectionSelections) applyInspectionSelection(inspectionSelections);
+    else if (restorePausedInspection(i)) renderInspections();
   }));
   inspectionOptions.append(group);
   document.querySelector('#inspection-panels').append(panel);
@@ -387,6 +393,7 @@ function renderInspections() {
         const next = {...inspectionSelections};
         if (next[i] === j) delete next[i]; else next[i] = j;
         if (applyInspectionSelection(next)) {
+          delete pausedInspectionSelections[i];
           renderInspections();
           body.querySelector(`tr[data-item-id="${j}"] .item`).focus();
         }
@@ -397,6 +404,12 @@ function renderInspections() {
     });
     rememberCountOrder(`inspection:${i}`,[...body.children].map(row=>Number(row.dataset.itemId)));
   });
+}
+function restorePausedInspection(i) {
+  if (!(i in pausedInspectionSelections)) return false;
+  if (!applyInspectionSelection({...inspectionSelections,[i]:pausedInspectionSelections[i]})) return false;
+  delete pausedInspectionSelections[i];
+  return true;
 }
 function inspectionText(selections = inspectionSelections) {
   const blocks = [];
@@ -618,6 +631,7 @@ function captureState() {
   return {schemaVersion:1,team:activeTeam,category:category.value,enabledInspections:[...enabledInspections],
     pending:pending ? {id:pending.id,category:pending.category,riskText:pending.riskText,confirmed:pending.confirmed} : null,
     inspectionSelections:{...inspectionSelections},appliedInspections:{...appliedInspections},
+    pausedInspectionSelections:{...pausedInspectionSelections},
     inspectionPeriods:inspectionPeriods.map(value=>({...value})),miscSelections:[...miscSelections],
     insertedInspection,insertedMisc,insertedOffice};
 }
@@ -631,6 +645,7 @@ function validState(state) {
     (state.enabledInspections===undefined || (Array.isArray(state.enabledInspections) &&
       state.enabledInspections.every(i=>Number.isInteger(i) && INSPECTIONS[i]))) &&
     validSelections(state.inspectionSelections) && validSelections(state.appliedInspections) &&
+    (state.pausedInspectionSelections===undefined || validSelections(state.pausedInspectionSelections)) &&
     Array.isArray(state.inspectionPeriods) && state.inspectionPeriods.length===INSPECTIONS.length &&
     state.inspectionPeriods.every(period=>period && ['start','end'].every(key=>typeof period[key]==='string' && (!period[key] || /^\d{4}-\d{2}-\d{2}$/.test(period[key])))) &&
     Array.isArray(state.miscSelections) && state.miscSelections.every(i=>Number.isInteger(i) && MISC_TASKS[i]) &&
@@ -661,6 +676,7 @@ function restoreLog(log) {
   const previousRiskLine=log.body.split('\n').find(line=>line.startsWith('* 위험예지훈련 실시(')&&line.endsWith(')'));
   pending={...state.pending,riskText:state.pending.riskText || (previousRiskLine ? previousRiskLine.slice('* 위험예지훈련 실시('.length,-1) : DATA.find(item=>item[0]===state.pending.id)[2]),countedInspections:new Set()};
   inspectionSelections={...state.inspectionSelections};appliedInspections={...state.appliedInspections};
+  pausedInspectionSelections={...state.pausedInspectionSelections};
   state.inspectionPeriods.forEach((period,i)=>inspectionPeriods[i]={...period});
   miscSelections=new Set(state.miscSelections);insertedInspection=state.insertedInspection;insertedMisc=state.insertedMisc;insertedOffice=state.insertedOffice || '';
   activeLogId=log.id;activeLogVersion=log.version;output.value=log.body;dirty=false;
@@ -680,7 +696,7 @@ function updateTeamTabs() {
   });
 }
 function resetTeamSelection() {
-  clearRiskSelection();enabledInspections.clear();inspectionSelections={};appliedInspections={};miscSelections=new Set();insertedMisc='';insertedOffice='';insertedInspection='';
+  clearRiskSelection();enabledInspections.clear();inspectionSelections={};appliedInspections={};pausedInspectionSelections={};miscSelections=new Set();insertedMisc='';insertedOffice='';insertedInspection='';
   inspectionPeriods.forEach((_,i)=>inspectionPeriods[i]={start:'',end:''});
   activeLogId=crypto.randomUUID();activeLogVersion=0;dirty=false;setLastCopied(null);renderInspections();renderMisc();
 }
